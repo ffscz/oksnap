@@ -57,6 +57,11 @@ Program nepředává žádné informace jiným systémům v&nbsp;síti, pokud o&
 Dokud exe nemá digitální podpis a&nbsp;pověst, může Windows SmartScreen ukázat „Systém Windows ochránil váš počítač“.
 Klikněte na **Další informace** a&nbsp;pak na **Přesto spustit**.
 
+## Zapojte se
+
+Dotazy a&nbsp;nápady pište do [Discussions](https://github.com/ffscz/oksnap/discussions), chyby hlaste v&nbsp;[Issues](https://github.com/ffscz/oksnap/issues).
+Návod pro přispěvatele je v&nbsp;angličtině v&nbsp;[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Poděkování
 
 Děkuji Mirku Wójtowiczovi za [MWSnap](https://github.com/MiDevel/MWSnap), který byl pro OKSnap inspirací.

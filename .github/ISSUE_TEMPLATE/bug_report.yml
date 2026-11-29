@@ -1,0 +1,41 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. Security problems go through [SECURITY.md](https://github.com/ffscz/oksnap/blob/main/SECURITY.md), not here.
+  - type: textarea
+    id: version
+    attributes:
+      label: OKSnap version and system
+      description: Open **About** in the app menu, click **Copy info** and paste it here. The settings file path may contain your user name, you can replace it with `...`.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: displays
+    attributes:
+      label: Monitors and display scaling
+      placeholder: "2 monitors: 2560 x 1440 at 125 %, 1920 x 1080 at 100 %"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Press Ctrl+Shift+A
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or other details
+      description: Please crop screenshots so they show nothing private.

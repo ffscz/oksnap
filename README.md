@@ -120,6 +120,11 @@ build.cmd build\test test    test build with hooks for the scripts in test\
 
 Every push is built by GitHub Actions, see [.github/workflows/build.yml](.github/workflows/build.yml).
 
+## Contributing
+
+Questions and ideas are welcome in [Discussions](https://github.com/ffscz/oksnap/discussions), bugs in [Issues](https://github.com/ffscz/oksnap/issues).
+Before sending a pull request, please read [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Credits
 
 Thanks to Mirek Wójtowicz for [MWSnap](https://github.com/MiDevel/MWSnap), the inspiration for OKSnap.
