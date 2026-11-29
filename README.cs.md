@@ -57,19 +57,6 @@ Program nepředává žádné informace jiným systémům v&nbsp;síti, pokud o&
 Dokud exe nemá digitální podpis a&nbsp;pověst, může Windows SmartScreen ukázat „Systém Windows ochránil váš počítač“.
 Klikněte na **Další informace** a&nbsp;pak na **Přesto spustit**.
 
-## Zásady podepisování kódu (Code signing policy)
-
-Bezplatné podepisování kódu poskytuje [SignPath.io](https://about.signpath.io/), certifikát vydává [SignPath&nbsp;Foundation](https://signpath.org/).
-
-Vydávané soubory sestavuje z&nbsp;tohoto repozitáře [GitHub Actions](.github/workflows/build.yml) na serverech GitHubu a&nbsp;podepisují se až po ručním schválení každého vydání.
-
-Role v&nbsp;týmu:
-- Autoři a&nbsp;revize změn: [ffscz](https://github.com/ffscz)
-- Schvalování podpisu: [ffscz](https://github.com/ffscz)
-
-Změny od dalších přispěvatelů se slučují až po kontrole autorem.
-Všichni členové týmu používají vícefázové ověření na GitHubu i&nbsp;v&nbsp;SignPath.
-
 ## Poděkování
 
 Děkuji Mirku Wójtowiczovi za [MWSnap](https://github.com/MiDevel/MWSnap), který byl pro OKSnap inspirací.

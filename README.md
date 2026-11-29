@@ -108,20 +108,6 @@ It runs as a normal user and needs no administrator rights.
 Until the executable is code signed and builds up reputation, Windows SmartScreen may show "Windows protected your PC".
 Click **More info** and then **Run anyway**.
 
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath&nbsp;Foundation](https://signpath.org/).
-
-Release binaries are built from this repository by [GitHub Actions](.github/workflows/build.yml) on GitHub-hosted runners and signed only after manual approval of each release.
-
-Team roles:
-- Committers and reviewers: [ffscz](https://github.com/ffscz)
-- Approvers: [ffscz](https://github.com/ffscz)
-
-Changes from other contributors are merged only after review by a committer.
-All team members use multi-factor authentication for GitHub and SignPath.
-See [Privacy](#privacy) for what the program does with your data.
-
 ## Building
 
 You need Visual Studio 2019 or 2022 (Build Tools are enough) with the C++ workload and a Windows 10 SDK.
