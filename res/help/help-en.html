@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>OKSnap Help</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --text: #1b1b1b;
+  --muted: #5d5d5d;
+  --line: #e3e3e3;
+  --accent: #0067c0;
+  --soft: #f5f5f5;
+  --kbd-bg: #fbfbfb;
+  --kbd-line: #c9c9c9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #202020;
+    --text: #f2f2f2;
+    --muted: #c2c2c2;
+    --line: #3b3b3b;
+    --accent: #4cc2ff;
+    --soft: #2b2b2b;
+    --kbd-bg: #2d2d2d;
+    --kbd-line: #555555;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+main { max-width: 30rem; box-sizing: content-box; margin: 0 auto; padding: 40px 24px 64px; }
+h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 28px; margin: 0 0 8px; }
+h2 { font-size: 21px; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 16px; margin: 28px 0 8px; }
+p, li, td, th, dd { text-wrap: pretty; overflow-wrap: break-word; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0 0 12px; padding-left: 22px; }
+ul { list-style-type: "–  "; }
+li { margin: 4px 0; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.lead { color: var(--muted); font-size: 16px; margin-bottom: 24px; }
+nav { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; margin: 24px 0 8px; }
+nav h2 { font-size: 15px; margin: 0 0 8px; padding: 0; border: 0; }
+nav ol { margin: 0; padding-left: 22px; }
+nav li { margin: 2px 0; }
+kbd {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 1px 6px;
+  border: 1px solid var(--kbd-line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--kbd-bg);
+  white-space: nowrap;
+}
+code {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 13.5px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--soft);
+  white-space: nowrap;
+}
+code.path { white-space: normal; overflow-wrap: anywhere; }
+.ui { font-weight: 600; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; color: var(--muted); }
+td:first-child { white-space: nowrap; width: 1%; }
+dl { margin: 0 0 12px; }
+dt { font-weight: 600; margin-top: 12px; }
+dd { margin: 2px 0 0; }
+.note { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+@media (max-width: 520px) {
+  main { padding: 24px 16px 48px; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 19px; }
+  th, td { padding: 6px 6px; }
+  td:first-child { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1 id="top">OKSnap&nbsp;Help</h1>
+<p class="lead">OKSnap captures the screen, a&nbsp;window, a&nbsp;menu or any area, edits the image, saves, copies or prints it. It also offers a&nbsp;ruler, a&nbsp;loupe, a&nbsp;color picker and window&nbsp;information.</p>
+
+<nav aria-label="Contents">
+<h2>Contents</h2>
+<ol>
+<li><a href="#intro">Introduction</a></li>
+<li><a href="#capture">Capturing</a></li>
+<li><a href="#editing">Editing the&nbsp;image</a></li>
+<li><a href="#saving">Saving, copying and&nbsp;printing</a></li>
+<li><a href="#tools">Tools</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#shortcuts">Keyboard&nbsp;shortcuts</a></li>
+<li><a href="#tray">Notification area and&nbsp;startup</a></li>
+<li><a href="#settings-file">Settings&nbsp;file</a></li>
+<li><a href="#requirements">Requirements, privacy and&nbsp;FAQ</a></li>
+</ol>
+</nav>
+
+<h2 id="intro">1.&nbsp;Introduction</h2>
+<p>OKSnap is a&nbsp;small native screen capture tool for Windows&nbsp;10&nbsp;and&nbsp;11 (requirements in <a href="#requirements">section&nbsp;10</a>), with no installation and no extra libraries: the whole program is a&nbsp;single file, <code>OKSnap.exe</code>&#8288;. It is distributed under the GNU&nbsp;GPL.</p>
+<p>It is inspired by MWSnap&nbsp;3 by Mirek Wójtowicz, the author’s favorite tool for two decades, which no longer kept up with today’s needs, a&nbsp;modern look and high-DPI screens. OKSnap is written from scratch, and its controls come from MWSnap&nbsp;3: the same capture modes, the same default shortcuts (&#8288;<kbd>Ctrl+Shift+F</kbd>&#8288;, <kbd>A</kbd>&#8288;, <kbd>W</kbd>&#8288;, <kbd>D</kbd>&#8288;, <kbd>L</kbd>&#8288;) and the same tools. It handles all monitors, each with its own display&nbsp;scaling.</p>
+<h3>Main&nbsp;window</h3>
+<ul>
+<li><span class="ui">Toolbar</span> at the top: Open, Save, Copy, Paste, Print, Undo, Redo, buttons for the four tools, the <span class="ui">Auto save</span> switch and the <span class="ui">Settings and more</span> button. It opens a&nbsp;menu with Settings, the screenshot folder, appearance, the View and Saved file submenus, editing the settings file, About and&nbsp;Exit.</li>
+<li><span class="ui">Capture panel</span> on the left: the capture mode, its options, the delay and the <span class="ui">Capture</span>&nbsp;button.</li>
+<li><span class="ui">Canvas</span> with the latest image and the <span class="ui">Image bar</span> with editing commands above&nbsp;it.</li>
+<li><span class="ui">Status bar</span> at the bottom: image size, color depth, the latest message or the path of the saved file, and zoom&nbsp;controls.</li>
+</ul>
+<p>The bars are shown or hidden in the <span class="ui">View</span> submenu (Toolbar, Image bar, Capture panel, Status bar, Show all, Hide all). Right‑clicking the window title opens the same menu as the Settings and more button, so you can bring hidden bars back even without the toolbar. The <span class="ui">Saved file</span> submenu opens the most recently saved file in an image viewer, renames it or moves it to the Recycle Bin (the image stays in the&nbsp;window).</p>
+<p>Press <kbd>F1</kbd> to open this&nbsp;help.</p>
+
+<h2 id="capture">2.&nbsp;Capturing</h2>
+<p>There are three ways to capture: choose a&nbsp;mode in the capture panel and click <span class="ui">Capture</span> (or press <kbd>Enter</kbd>&#8288;, or double‑click the mode), use a&nbsp;global shortcut, which works even when the window is hidden, or choose the mode from the menu of the notification area&nbsp;icon.</p>
+<p>Before capturing, the OKSnap window hides and it comes back afterwards (both can be turned off in Settings). The screen is frozen at the moment the capture starts and you select on this frozen image, so you can also capture an open menu or drop‑down list that would otherwise&nbsp;close.</p>
+
+<h3>Capture&nbsp;modes</h3>
+<div class="table"><table>
+<thead><tr><th>Mode</th><th>What it&nbsp;does</th><th>Shortcut</th></tr></thead>
+<tbody>
+<tr><td>Fixed&nbsp;rectangle</td><td>A&nbsp;rectangle of a&nbsp;given size moves with the cursor (the cursor is at its top left corner). Click or press Enter to capture&nbsp;it.</td><td><kbd>Ctrl+Shift+F</kbd></td></tr>
+<tr><td>Any&nbsp;area</td><td>Drag with the mouse, or click the first corner and then the second&nbsp;one.</td><td><kbd>Ctrl+Shift+A</kbd></td></tr>
+<tr><td>Window or&nbsp;menu</td><td>Point at a&nbsp;window, a&nbsp;control or an open menu and click. Hold Ctrl to select the smallest element under the cursor (a&nbsp;button, a&nbsp;field,&nbsp;a&nbsp;panel).</td><td><kbd>Ctrl+Shift+W</kbd></td></tr>
+<tr><td>Full&nbsp;desktop</td><td>Captures the whole desktop of all monitors at once, without&nbsp;selecting.</td><td><kbd>Ctrl+Shift+D</kbd></td></tr>
+<tr><td>Repeat&nbsp;last</td><td>Captures the same place with the same size as last time, without selecting. If nothing has been captured yet, Any area starts&nbsp;instead.</td><td><kbd>Ctrl+Shift+L</kbd></td></tr>
+</tbody>
+</table></div>
+<p>You can change or turn off the shortcuts in Settings, on the Keyboard shortcuts tab. If another app already uses a&nbsp;shortcut (for example a&nbsp;running MWSnap&nbsp;3), the status bar reports it at startup and the mode in the panel shows&nbsp;a&nbsp;warning.</p>
+
+<h3>Fixed&nbsp;sizes</h3>
+<p>For the Fixed rectangle mode, enter the width and height in pixels in the capture panel (the default is 640&nbsp;×&nbsp;420&nbsp;px). The <span class="ui">Saved sizes</span> list offers ready‑made sizes, square ones up to 64&nbsp;px are marked as icons. <span class="ui">Save this size</span> adds the current size to the list. You can edit the list in Settings, on the Fixed sizes tab. The default list is 16&nbsp;×&nbsp;16, 32&nbsp;×&nbsp;32, 48&nbsp;×&nbsp;48, 330&nbsp;×&nbsp;330, 800&nbsp;×&nbsp;600, 1280&nbsp;×&nbsp;720&nbsp;and&nbsp;1920&nbsp;×&nbsp;1080.</p>
+
+<h3>Delay</h3>
+<p>The <span class="ui">Delay</span> option in the capture panel postpones the capture by 3, 5&nbsp;or&nbsp;10&nbsp;seconds, so you have time to prepare the screen (open a&nbsp;menu, move the mouse). The countdown is shown in the status bar and in the tooltip of the notification area icon. Independently of that, the app waits a&nbsp;short time before each capture (200&nbsp;ms by default, set in Settings on the Capture tab) so that its window has time to&nbsp;hide.</p>
+
+<h3>Selecting with the&nbsp;keyboard</h3>
+<p>While you select, the screen is dimmed, the selected part keeps its real colors and a&nbsp;label shows its size in pixels. Next to the cursor there is a&nbsp;loupe with magnified pixels, the X and Y coordinates and the HEX color of the pixel under the cursor. A&nbsp;bar at the bottom of the screen lists the&nbsp;keys.</p>
+<div class="table"><table>
+<thead><tr><th>Key</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><kbd>←</kbd>&nbsp;<kbd>→</kbd>&nbsp;<kbd>↑</kbd>&nbsp;<kbd>↓</kbd></td><td>Move the cursor by 1&nbsp;px (in Fixed rectangle, move the&nbsp;rectangle).</td></tr>
+<tr><td><kbd>Shift</kbd> +&nbsp;arrows</td><td>Move by&nbsp;10&nbsp;px.</td></tr>
+<tr><td><kbd>Ctrl</kbd> +&nbsp;arrows</td><td>Any area: move the whole selection in progress. Fixed rectangle: change the width and height by 1&nbsp;px (by 10&nbsp;px with&nbsp;Shift).</td></tr>
+<tr><td><kbd>Space</kbd></td><td>Any area: switch to the other corner of the selection, so you can fine‑tune the opposite corner&nbsp;too.</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Any area: the first press fixes the first corner, the second one captures. Other modes:&nbsp;capture.</td></tr>
+<tr><td><kbd>F6</kbd></td><td>Hide or show the loupe next to the&nbsp;cursor.</td></tr>
+<tr><td><kbd>+</kbd>&nbsp;<kbd>−</kbd></td><td>The loupe shows fewer or more magnified pixels (from 5&nbsp;to&nbsp;41, 11 by&nbsp;default).</td></tr>
+<tr><td><kbd>Ctrl</kbd></td><td>Window or menu: while the key is held, the smallest element under the cursor is&nbsp;selected.</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Cancel the&nbsp;capture.</td></tr>
+<tr><td>Right&nbsp;button</td><td>Any area: discard the selection in progress so you can start again. Otherwise cancel the&nbsp;capture.</td></tr>
+</tbody>
+</table></div>
+<p>After the capture, the image appears in the window and, depending on your settings, is copied to the clipboard, saved or printed. The status bar sums up what happened to&nbsp;it.</p>
+
+<h2 id="editing">3. Editing the&nbsp;image</h2>
+<p>The editing commands are on the Image bar above the canvas. They work on the image in the window, not on the saved file: after a&nbsp;change the image is marked as unsaved and you save it with&nbsp;<kbd>Ctrl+S</kbd>&#8288;.</p>
+<dl>
+<dt>Flip horizontally, Flip&nbsp;vertically</dt>
+<dd>Mirrors the image left to right or top to&nbsp;bottom.</dd>
+<dt>Rotate left, Rotate&nbsp;right</dt>
+<dd>Rotates the image by&nbsp;90°.</dd>
+<dt>Frame</dt>
+<dd>Adds a&nbsp;frame around the image, which grows by the frame width on each side. The <span class="ui">Simple</span> type has one color, <span class="ui">Shaded</span> blends from one color to another from the outer edge inwards and <span class="ui">Button</span> has different colors at the top left and the bottom right, optionally with a&nbsp;3D effect. The width is 1&nbsp;to&nbsp;500&nbsp;px. The preview shows the result and the new&nbsp;size.</dd>
+<dt>Cursor</dt>
+<dd>Draws a&nbsp;mouse pointer into the image. There are 21&nbsp;types as in MWSnap&nbsp;3 (arrow, cross, text cursor, resize cursors, hourglass, hand and more) and the size can follow the system or be 32, 48&nbsp;or&nbsp;64&nbsp;px. Place the cursor tip by clicking or dragging in the preview, or enter the exact position in the X and Y&nbsp;fields.</dd>
+<dt>Undo and&nbsp;Redo</dt>
+<dd><kbd>Ctrl+Z</kbd> undoes the last change, <kbd>Ctrl+Y</kbd> or <kbd>Ctrl+Shift+Z</kbd> redoes it. Undo also works for a&nbsp;new capture or an opened or pasted image. The number of steps (10 by default) is set in Settings on the General&nbsp;tab.</dd>
+<dt>Zoom</dt>
+<dd>The controls are on the right of the status bar: plus, minus and a&nbsp;menu with levels from 10&nbsp;to&nbsp;2000&nbsp;% and <span class="ui">Fit to window</span>. From the keyboard use <kbd>Ctrl++</kbd>&#8288;, <kbd>Ctrl+−</kbd>&#8288;, <kbd>Ctrl+0</kbd> (fit to window) and <kbd>Ctrl+1</kbd> (100&nbsp;%), with the mouse <kbd>Ctrl</kbd> + wheel. The wheel scrolls the image vertically, with Shift horizontally. You can also drag a&nbsp;larger image with the&nbsp;mouse.</dd>
+</dl>
+<p><span class="ui">Show the cursor position in the image preview</span> (Capture tab) draws a&nbsp;mark in the preview where the cursor was at the moment of capture. The mark is only shown in the window, it is not saved into the&nbsp;image.</p>
+
+<h2 id="saving">4. Saving, copying and&nbsp;printing</h2>
+<h3>Save&nbsp;as</h3>
+<p><kbd>Ctrl+S</kbd> opens the Save as dialog in the screenshot folder with a&nbsp;file name made by the naming rules. The formats are PNG, JPEG, BMP, GIF and TIFF. The dialog asks before it overwrites an existing file, unless you turn that off in&nbsp;Settings.</p>
+
+<h3>Auto&nbsp;save</h3>
+<p>On the first start the app asks where to save screenshots. You can choose a&nbsp;folder for auto save, or not save automatically: the image then stays in the window and on the clipboard and you save it yourself. You can change this at any time with the <span class="ui">Auto save</span> switch on the toolbar, in the menu of the notification area icon or in&nbsp;Settings.</p>
+<p>With auto save on, every new capture is saved to the chosen folder by itself (by default a&nbsp;Snímky folder inside your Pictures folder). Auto save never overwrites an existing file. If Windows does not allow writing to the folder (for example because Controlled folder access protects it), the app asks you to choose another&nbsp;folder.</p>
+
+<h3>File&nbsp;names</h3>
+<p>The name is built from the pattern set in Settings (Saving and printing&nbsp;tab).</p>
+<ul>
+<li><code>{date}</code> is replaced with the date in the form <code>2026-11-29</code>&#8288;, <code>{time}</code> with the time in the form <code>143005</code> (hours, minutes,&nbsp;seconds).</li>
+<li>If a&nbsp;file with that name already exists, <code>-2</code>&#8288;, <code>-3</code> and so on is added to the&nbsp;name.</li>
+<li><span class="ui">Number files</span> adds a&nbsp;number from a&nbsp;range to the name (1&nbsp;to&nbsp;999&nbsp;by&nbsp;default). Numbers are padded with zeros to the number of digits of the upper limit (001, 002…) and numbers already in use are skipped. When all numbers in the range are taken, the image is not saved and the app tells&nbsp;you.</li>
+<li><span class="ui">Add date and time</span> appends the date and time in a&nbsp;format of your own, <code>yyyy-mm-dd hh_nn_ss</code> by default. Codes: <code>yyyy</code> year (&#8288;<code>yy</code> two digits), <code>mm</code> month, <code>dd</code> day, <code>hh</code> hour, <code>nn</code> minute, <code>ss</code> second, <code>zzz</code> milliseconds. As in MWSnap&nbsp;3, <code>mm</code> right after the hour means minutes. Other characters are copied as they&nbsp;are.</li>
+<li>Parts of the name are joined with a&nbsp;hyphen, unless the name already ends with a&nbsp;hyphen, underscore, space or period. Characters that Windows does not allow in file names are replaced with&nbsp;a&nbsp;hyphen.</li>
+<li><span class="ui">Ask for a&nbsp;name for each capture</span> opens a&nbsp;dialog with a&nbsp;suggested name during auto save. If you cancel the dialog, the image is not saved, but it stays in the&nbsp;window.</li>
+</ul>
+<p>The label next to the File name field shows what the name of the next capture will look&nbsp;like.</p>
+
+<h3>Format and&nbsp;quality</h3>
+<ul>
+<li><span class="ui">JPEG quality</span> 1&nbsp;to&nbsp;100 (90 by default). Higher quality means a&nbsp;bigger&nbsp;file.</li>
+<li><span class="ui">Color depth</span> 1, 4, 8, 15, 16, 24&nbsp;or&nbsp;32&nbsp;bits (with alpha channel). Only the depths the chosen format supports are offered: JPEG only 24&nbsp;bits, GIF at most 8&nbsp;bits, 15&nbsp;and&nbsp;16&nbsp;bits only&nbsp;BMP.</li>
+<li><span class="ui">Transparent color</span> (PNG and GIF only): the color of the chosen pixel (top left, top right, bottom left, bottom right or center) becomes transparent in the saved&nbsp;file.</li>
+</ul>
+
+<h3>Clipboard and opening&nbsp;images</h3>
+<p><kbd>Ctrl+C</kbd> copies the image to the clipboard (both as a&nbsp;bitmap and as PNG), <kbd>Ctrl+V</kbd> pastes an image from the clipboard into the window. <span class="ui">Copy to clipboard automatically</span> (on by default) copies each new capture by itself. Captures are kept out of the clipboard history (<kbd>Win+V</kbd>) and the cloud&nbsp;clipboard. <kbd>Ctrl+O</kbd> opens an image file (PNG, JPEG, BMP, GIF, TIFF, WebP, JPEG XR, ICO), which you can then edit and&nbsp;save.</p>
+
+<h3>Printing</h3>
+<p><kbd>Ctrl+P</kbd> opens the Print dialog with a&nbsp;preview and then the system printer dialog.&nbsp;Options:</p>
+<ul>
+<li><span class="ui">Copies</span> and <span class="ui">Orientation</span> (portrait,&nbsp;landscape).</li>
+<li><span class="ui">Position</span>: centered, or top&nbsp;left.</li>
+<li><span class="ui">Size</span>: Original (one screen pixel has the same length on paper as on the monitor), Scale in percent, or Fit to page. An image that does not fit is reduced to the page. <span class="ui">Smoothing</span> improves the look of a&nbsp;reduced or enlarged&nbsp;image.</li>
+<li><span class="ui">Header</span> and <span class="ui">Footer</span>: text above and below the image. Variables: <code>{file}</code> file name, <code>{date}</code> and <code>{time}</code> date and time of printing, <code>{width}</code> and <code>{height}</code> image size in pixels, <code>{page}</code> number of the printed copy and <code>{pages}</code> number of&nbsp;copies.</li>
+</ul>
+<p>The page margin is 10&nbsp;mm from the edge of the paper. <span class="ui">Print automatically</span> (Saving and printing tab) sends every new capture to the default printer with the last used options, without&nbsp;asking.</p>
+
+<h2 id="tools">5.&nbsp;Tools</h2>
+<p>The tools are small windows that stay on top of other windows. Open them with the toolbar buttons, from the menu of the notification area icon or with global shortcuts. <kbd>Esc</kbd> closes any tool, and it opens in the same place next&nbsp;time.</p>
+<dl>
+<dt>Ruler&nbsp;(&#8288;<kbd>Ctrl+Alt+R</kbd>&#8288;)</dt>
+<dd>Measures distances on the screen in pixels and shows the cursor position on the scale. Change the length by dragging its end or with the arrow keys (by 10&nbsp;px with Shift), <kbd>Ctrl</kbd> + arrows move the whole ruler. <kbd>Space</kbd> switches between a&nbsp;horizontal and a&nbsp;vertical ruler. Choose the ruler color with the button in its header or from the right‑click&nbsp;menu.</dd>
+<dt>Loupe&nbsp;(&#8288;<kbd>Ctrl+Alt+Z</kbd>&#8288;)</dt>
+<dd>Magnifies the area around the cursor 2× to 16×, <kbd>+</kbd> and <kbd>−</kbd> change the zoom. <kbd>G</kbd> turns on the pixel grid, <kbd>Space</kbd> toggles following the cursor. The arrow keys move the cursor (or the watched point when the loupe does not follow the cursor) by 1&nbsp;px, by 10&nbsp;px with Shift. <kbd>Ctrl+C</kbd> copies the color of the center pixel in&nbsp;HEX.</dd>
+<dt>Color picker&nbsp;(&#8288;<kbd>Ctrl+Alt+C</kbd>&#8288;)</dt>
+<dd>The <span class="ui">Pick from screen</span> button (or <kbd>Enter</kbd>&#8288;) starts picking: click anywhere on the screen, the arrow keys move the cursor by 1&nbsp;px (by 10&nbsp;px with Shift), <kbd>Enter</kbd> or <kbd>Space</kbd> picks the color and <kbd>Esc</kbd> cancels. The color is shown as RGB, HSL, HTML, Delphi and the nearest system color, each with its own copy button. <kbd>Ctrl+C</kbd> copies the HTML value. The picker remembers the last six&nbsp;colors.</dd>
+<dt>Window info&nbsp;(&#8288;<kbd>Ctrl+Alt+I</kbd>&#8288;)</dt>
+<dd>Drag the crosshair onto a&nbsp;window, or hold <kbd>Ctrl+Shift</kbd> and point with the mouse. The window found is highlighted with a&nbsp;frame and the tool shows its title, class, handle, parent, owner, process, thread, rectangle, size, client area, style, extended style, control ID and DPI. <kbd>Ctrl+C</kbd> copies all the details as text. <span class="ui">Capture this window</span> captures the window found into OKSnap&nbsp;Next.</dd>
+</dl>
+
+<h2 id="settings">6.&nbsp;Settings</h2>
+<p>Open Settings with <kbd>Ctrl+G</kbd>&#8288;, from the Settings and more menu on the toolbar or from the menu of the notification area icon. Confirm changes with OK or Apply, Cancel discards&nbsp;them.</p>
+<dl>
+<dt>General</dt>
+<dd>Language (as in Windows, Czech, English; the change takes effect after the app restarts), Start with Windows, Start minimized (only the icon in the notification area), Always show the icon in the notification area, Minimize to the notification area, Close to the notification area (otherwise the close button exits the app), Confirm overwriting a&nbsp;file and Number of undo steps (5, 10, 20,&nbsp;50&nbsp;or&nbsp;100).</dd>
+<dt>Capture</dt>
+<dd>Hide OKSnap before capturing, Restore OKSnap after capturing, Delay before capture (0&nbsp;to&nbsp;2000&nbsp;ms, use more on slower computers), Copy to clipboard automatically, Loupe next to the cursor while selecting and Show the cursor position in the image&nbsp;preview.</dd>
+<dt>Saving and&nbsp;printing</dt>
+<dd>Auto save, Folder, Ask for a&nbsp;name for each capture, File name, Number files (from, to), Add date and time, Format, JPEG quality, Color depth, Transparent color and Print automatically. See <a href="#saving">Saving, copying and printing</a> for&nbsp;details.</dd>
+<dt>Fixed&nbsp;sizes</dt>
+<dd>The list of sizes for the Fixed rectangle mode, in the order they are offered. A&nbsp;size can be deleted or moved up, a&nbsp;new one is added by entering its width and height (1&nbsp;to&nbsp;30,000&nbsp;px). Restore defaults brings back the original&nbsp;list.</dd>
+<dt>Keyboard&nbsp;shortcuts</dt>
+<dd>Shortcuts for the five capture modes and the four tools. Each can be turned off with its switch, or changed with the Change button and a&nbsp;new key combination (Ctrl, Alt or Shift with a&nbsp;letter or digit, or F1 to F24; Esc cancels the change). The tab warns you when two actions have the same shortcut or another app already uses it. Warn about shortcut conflicts at startup turns on the message in the status&nbsp;bar.</dd>
+<dt>Appearance</dt>
+<dd>Theme (as in Windows, light, dark) and Canvas background (by theme, or a&nbsp;custom color). The sun or moon button in the window title also switches between the light and dark&nbsp;look.</dd>
+<dt>Sounds</dt>
+<dd>Play sounds, and the sound for copying to the clipboard, pasting from the clipboard, saving and errors: none, the built‑in system sound, or a&nbsp;custom .wav file. The Play button plays the&nbsp;sound.</dd>
+</dl>
+
+<h2 id="shortcuts">7. Keyboard&nbsp;shortcuts</h2>
+<h3>Global (work everywhere in&nbsp;Windows)</h3>
+<p>Default values, you can change them in Settings on the Keyboard shortcuts&nbsp;tab.</p>
+<div class="table"><table>
+<thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><kbd>Ctrl+Shift+F</kbd></td><td>Fixed&nbsp;rectangle</td></tr>
+<tr><td><kbd>Ctrl+Shift+A</kbd></td><td>Any&nbsp;area</td></tr>
+<tr><td><kbd>Ctrl+Shift+W</kbd></td><td>Window or&nbsp;menu</td></tr>
+<tr><td><kbd>Ctrl+Shift+D</kbd></td><td>Full&nbsp;desktop</td></tr>
+<tr><td><kbd>Ctrl+Shift+L</kbd></td><td>Repeat&nbsp;last</td></tr>
+<tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Ruler</td></tr>
+<tr><td><kbd>Ctrl+Alt+Z</kbd></td><td>Loupe</td></tr>
+<tr><td><kbd>Ctrl+Alt+C</kbd></td><td>Color&nbsp;picker</td></tr>
+<tr><td><kbd>Ctrl+Alt+I</kbd></td><td>Window&nbsp;info</td></tr>
+</tbody>
+</table></div>
+<h3>In the main&nbsp;window</h3>
+<div class="table"><table>
+<thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><kbd>Enter</kbd></td><td>Capture with the selected&nbsp;mode</td></tr>
+<tr><td><kbd>↑</kbd>&nbsp;<kbd>↓</kbd></td><td>Select the previous or next mode in the capture&nbsp;panel</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Hide the window (the app keeps running in the notification&nbsp;area)</td></tr>
+<tr><td><kbd>Ctrl+O</kbd></td><td>Open an&nbsp;image</td></tr>
+<tr><td><kbd>Ctrl+S</kbd></td><td>Save&nbsp;as</td></tr>
+<tr><td><kbd>Ctrl+C</kbd></td><td>Copy to&nbsp;clipboard</td></tr>
+<tr><td><kbd>Ctrl+V</kbd></td><td>Paste from&nbsp;clipboard</td></tr>
+<tr><td><kbd>Ctrl+P</kbd></td><td>Print</td></tr>
+<tr><td><kbd>Ctrl+Z</kbd></td><td>Undo</td></tr>
+<tr><td><kbd>Ctrl+Y</kbd>&#8288;,&nbsp;<kbd>Ctrl+Shift+Z</kbd></td><td>Redo</td></tr>
+<tr><td><kbd>Ctrl+G</kbd></td><td>Settings</td></tr>
+<tr><td><kbd>Ctrl++</kbd>&#8288;,&nbsp;<kbd>Ctrl+−</kbd></td><td>Zoom in, zoom out (also <kbd>Ctrl</kbd> +&nbsp;wheel)</td></tr>
+<tr><td><kbd>Ctrl+0</kbd></td><td>Fit to&nbsp;window</td></tr>
+<tr><td><kbd>Ctrl+1</kbd></td><td>Zoom&nbsp;100&nbsp;%</td></tr>
+<tr><td><kbd>F1</kbd></td><td>Help</td></tr>
+</tbody>
+</table></div>
+<h3>While selecting on the&nbsp;screen</h3>
+<div class="table"><table>
+<thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td>Arrows</td><td>Move by 1&nbsp;px, with <kbd>Shift</kbd> by&nbsp;10&nbsp;px</td></tr>
+<tr><td><kbd>Ctrl</kbd> +&nbsp;arrows</td><td>Move the whole selection, in Fixed rectangle change its&nbsp;size</td></tr>
+<tr><td><kbd>Space</kbd></td><td>Other corner of the&nbsp;selection</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Start the selection or&nbsp;capture</td></tr>
+<tr><td><kbd>F6</kbd></td><td>Loupe next to the&nbsp;cursor</td></tr>
+<tr><td><kbd>+</kbd>&nbsp;<kbd>−</kbd></td><td>Fewer or more pixels in the&nbsp;loupe</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Cancel</td></tr>
+</tbody>
+</table></div>
+<h3>In the&nbsp;tools</h3>
+<div class="table"><table>
+<thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><kbd>Esc</kbd></td><td>Close the tool (in the color picker and window info, it first cancels picking in&nbsp;progress)</td></tr>
+<tr><td><kbd>Space</kbd></td><td>Ruler: rotate. Loupe: follow the&nbsp;cursor.</td></tr>
+<tr><td>Arrows</td><td>Ruler: length. Loupe and color picker: move the cursor. With <kbd>Shift</kbd> by&nbsp;10&nbsp;px.</td></tr>
+<tr><td><kbd>Ctrl</kbd> +&nbsp;arrows</td><td>Ruler: move the&nbsp;ruler</td></tr>
+<tr><td><kbd>+</kbd>&nbsp;<kbd>−</kbd></td><td>Loupe:&nbsp;zoom</td></tr>
+<tr><td><kbd>G</kbd></td><td>Loupe: pixel&nbsp;grid</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Color picker: pick from screen, confirm the&nbsp;color</td></tr>
+<tr><td><kbd>Ctrl+C</kbd></td><td>Loupe: HEX color. Color picker: HTML value. Window info: all&nbsp;details.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="tray">8. Notification area and&nbsp;startup</h2>
+<p>The OKSnap icon sits in the notification area of the taskbar. Click it to open the main window. Right‑click it for a&nbsp;menu with the capture modes, the tools, the Auto save switch, Open screenshot folder, Settings, View, Open OKSnap and&nbsp;Exit.</p>
+<ul>
+<li>The close button only hides the window to the notification area and the app keeps responding to shortcuts. To quit it completely, choose <span class="ui">Exit</span>. What the close and minimize buttons do is set on the General&nbsp;tab.</li>
+<li>Without <span class="ui">Always show the icon in the notification area</span>, the icon is only visible while the window is&nbsp;hidden.</li>
+<li><span class="ui">Start with Windows</span> starts the app after you sign in, with the window hidden. <span class="ui">Start minimized</span> applies to every&nbsp;start.</li>
+<li>Only one copy of the app runs. If you start it again, the window of the running copy&nbsp;appears.</li>
+<li>The window position and size and the selected mode are remembered until the next&nbsp;start.</li>
+</ul>
+<h3>Command&nbsp;line</h3>
+<div class="table"><table>
+<thead><tr><th>Option</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>--hidden</code></td><td>Start with the window hidden, only the icon in the notification&nbsp;area.</td></tr>
+<tr><td><code>--lang cs</code>, <code>--lang en</code></td><td>Interface language for this run only, the settings stay&nbsp;unchanged.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="settings-file">9. Settings&nbsp;file</h2>
+<p>Settings are stored in <code class="path">%APPDATA%\OKSnap\oksnap.ini</code>&#8288;. The exception is portable mode: when an <code>oksnap.ini</code> file already exists in the program folder and the folder is writable, that file is used, so you can carry the app with its settings on a&nbsp;USB&nbsp;drive. The app never creates the file in the program folder by&nbsp;itself.</p>
+<p><span class="ui">Edit settings file</span> in the Settings and more menu opens the file in Notepad. Changes made directly in the file take effect after the app restarts. The file also holds values that the Settings window does not show, such as the position and options of the tools or the print&nbsp;options.</p>
+<p class="note">The file is encoded in UTF-16 so that paths with accented letters work. If you edit it by hand, save it in the same&nbsp;encoding.</p>
+
+<h2 id="requirements">10. Requirements, privacy and&nbsp;FAQ</h2>
+<h3>Requirements</h3>
+<ul>
+<li>Windows&nbsp;11, or Windows&nbsp;10 version 1703 or later, 64-bit (x64). On Windows&nbsp;10 older than version 2004, tool windows may appear in&nbsp;captures.</li>
+<li>The program is about 600&nbsp;KB, uses about 3&nbsp;MB of memory when idle and does not load the&nbsp;CPU.</li>
+<li>Nothing is installed, no extra libraries or&nbsp;runtimes.</li>
+</ul>
+<h3>Privacy</h3>
+<ul>
+<li>OKSnap never talks to the network: no telemetry, no statistics, no update&nbsp;checks.</li>
+<li>Captures copied to the clipboard are kept out of the clipboard history (<kbd>Win+V</kbd>) and are not sent to the cloud clipboard on your other&nbsp;devices.</li>
+<li>Only the files you save and the settings file are written to&nbsp;disk.</li>
+</ul>
+<h3>FAQ</h3>
+<dl>
+<dt>On the first start, Windows says “Windows protected your&nbsp;PC”.</dt>
+<dd>This is how SmartScreen reports a&nbsp;program that few people have downloaded so far. Click <span class="ui">More info</span> and then <span class="ui">Run&nbsp;anyway</span>. You will not be asked&nbsp;again.</dd>
+<dt>A&nbsp;capture was not saved to the Pictures&nbsp;folder.</dt>
+<dd>Most likely Controlled folder access in Windows Security blocked it. OKSnap shows an error in that case. Either choose another folder in Settings, or allow the app: <span class="ui">Windows Security, Virus &amp; threat protection, Ransomware protection, Allow an app through Controlled folder&nbsp;access</span>.</dd>
+<dt>A&nbsp;keyboard shortcut does not&nbsp;work.</dt>
+<dd>Another program already uses it. OKSnap warns about it after starting. Set a&nbsp;different one on the <span class="ui">Keyboard shortcuts</span> page of Settings, or free the shortcut in the other&nbsp;program.</dd>
+<dt>How do I&nbsp;keep the settings on a&nbsp;USB&nbsp;drive?</dt>
+<dd>Copy <code class="path">%APPDATA%\OKSnap\oksnap.ini</code> to the program folder. When the file is there and the folder is writable, the app uses&nbsp;it.</dd>
+<dt>How do I&nbsp;uninstall the&nbsp;app?</dt>
+<dd>Turn off <span class="ui">Start with Windows</span> in Settings, exit the app and delete <code>OKSnap.exe</code> and the <code class="path">%APPDATA%\OKSnap</code> folder. Nothing else is left in the&nbsp;system.</dd>
+</dl>
+
+<footer>OKSnap, inspired by MWSnap&nbsp;3 by Mirek Wójtowicz. Distributed under the GNU&nbsp;GPL. <a href="#top">Back to&nbsp;top</a></footer>
+</main>
+</body>
+</html>

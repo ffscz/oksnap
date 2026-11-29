@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Nápověda OKSnap</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --text: #1b1b1b;
+  --muted: #5d5d5d;
+  --line: #e3e3e3;
+  --accent: #0067c0;
+  --soft: #f5f5f5;
+  --kbd-bg: #fbfbfb;
+  --kbd-line: #c9c9c9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #202020;
+    --text: #f2f2f2;
+    --muted: #c2c2c2;
+    --line: #3b3b3b;
+    --accent: #4cc2ff;
+    --soft: #2b2b2b;
+    --kbd-bg: #2d2d2d;
+    --kbd-line: #555555;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+main { max-width: 30rem; box-sizing: content-box; margin: 0 auto; padding: 40px 24px 64px; }
+h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 28px; margin: 0 0 8px; }
+h2 { font-size: 21px; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 16px; margin: 28px 0 8px; }
+p, li, td, th, dd { text-wrap: pretty; overflow-wrap: break-word; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0 0 12px; padding-left: 22px; }
+ul { list-style-type: "–  "; }
+li { margin: 4px 0; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.lead { color: var(--muted); font-size: 16px; margin-bottom: 24px; }
+nav { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; margin: 24px 0 8px; }
+nav h2 { font-size: 15px; margin: 0 0 8px; padding: 0; border: 0; }
+nav ol { margin: 0; padding-left: 22px; }
+nav li { margin: 2px 0; }
+kbd {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 1px 6px;
+  border: 1px solid var(--kbd-line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--kbd-bg);
+  white-space: nowrap;
+}
+code {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 13.5px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--soft);
+  white-space: nowrap;
+}
+code.path { white-space: normal; overflow-wrap: anywhere; }
+.ui { font-weight: 600; }
+.table { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; color: var(--muted); }
+td:first-child { white-space: nowrap; width: 1%; }
+dl { margin: 0 0 12px; }
+dt { font-weight: 600; margin-top: 12px; }
+dd { margin: 2px 0 0; }
+.note { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+@media (max-width: 520px) {
+  main { padding: 24px 16px 48px; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 19px; }
+  th, td { padding: 6px 6px; }
+  td:first-child { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1 id="top">Nápověda OKSnap&nbsp;Next</h1>
+<p class="lead">OKSnap zachytí obrazovku, okno, nabídku nebo libovolnou oblast, obrázek upraví, uloží, zkopíruje nebo vytiskne. K&nbsp;tomu nabízí pravítko, lupu, kapátko barev a&nbsp;informace&nbsp;o&nbsp;okně.</p>
+
+<nav aria-label="Obsah">
+<h2>Obsah</h2>
+<ol>
+<li><a href="#uvod">Úvod</a></li>
+<li><a href="#zachyceni">Zachycení</a></li>
+<li><a href="#upravy">Úpravy&nbsp;obrázku</a></li>
+<li><a href="#ukladani">Ukládání, kopírování&nbsp;a&nbsp;tisk</a></li>
+<li><a href="#nastroje">Nástroje</a></li>
+<li><a href="#nastaveni">Nastavení</a></li>
+<li><a href="#zkratky">Klávesové&nbsp;zkratky</a></li>
+<li><a href="#oznamovaci-oblast">Oznamovací oblast&nbsp;a&nbsp;spouštění</a></li>
+<li><a href="#soubor-nastaveni">Soubor&nbsp;nastavení</a></li>
+<li><a href="#pozadavky">Požadavky, soukromí a&nbsp;časté&nbsp;otázky</a></li>
+</ol>
+</nav>
+
+<h2 id="uvod">1.&nbsp;Úvod</h2>
+<p>OKSnap je malý nativní program na snímky obrazovky pro Windows&nbsp;10&nbsp;a&nbsp;11 (požadavky v&nbsp;<a href="#pozadavky">oddílu&nbsp;10</a>), bez instalace a&nbsp;bez dalších knihoven: celý program je jeden soubor <code>OKSnap.exe</code>&#8288;. Šíří se pod licencí GNU&nbsp;GPL.</p>
+<p>Je inspirovaný programem MWSnap&nbsp;3 od Mirka Wójtowicze, který byl dvě desetiletí oblíbeným nástrojem autora, ale už nestačil dnešním požadavkům, modernímu vzhledu ani vysokému rozlišení obrazovek (DPI). OKSnap je napsaný znovu od nuly a&nbsp;ovládání si bere z&nbsp;MWSnap&nbsp;3: stejné režimy zachycení, stejné výchozí klávesové zkratky (&#8288;<kbd>Ctrl+Shift+F</kbd>&#8288;, <kbd>A</kbd>&#8288;, <kbd>W</kbd>&#8288;, <kbd>D</kbd>&#8288;, <kbd>L</kbd>&#8288;) a&nbsp;stejné nástroje. Pracuje se všemi monitory a&nbsp;se změnou měřítka zobrazení na každém monitoru&nbsp;zvlášť.</p>
+<h3>Hlavní&nbsp;okno</h3>
+<ul>
+<li><span class="ui">Hlavní lišta</span> nahoře: Otevřít, Uložit, Kopírovat, Vložit, Tisk, Zpět, Znovu, tlačítka čtyř nástrojů, přepínač <span class="ui">Automatické ukládání</span> a&nbsp;tlačítko <span class="ui">Nastavení a&nbsp;další volby</span>, které otevře nabídku s&nbsp;Nastavením, složkou snímků, vzhledem, podnabídkami Zobrazit a&nbsp;Uložený soubor, úpravou souboru nastavení, informacemi o&nbsp;aplikaci&nbsp;a&nbsp;ukončením.</li>
+<li><span class="ui">Panel zachycení</span> vlevo: výběr režimu, jeho volby, zpoždění a&nbsp;tlačítko&nbsp;<span class="ui">Zachytit</span>.</li>
+<li><span class="ui">Plátno</span> s&nbsp;posledním snímkem a&nbsp;nad ním <span class="ui">Lišta obrázku</span>&nbsp;s&nbsp;úpravami.</li>
+<li><span class="ui">Stavový řádek</span> dole: rozměr obrázku, barevná hloubka, poslední zpráva nebo cesta k&nbsp;uloženému souboru a&nbsp;ovládání&nbsp;přiblížení.</li>
+</ul>
+<p>Lišty se zapínají a&nbsp;vypínají v&nbsp;podnabídce <span class="ui">Zobrazit</span> (Hlavní lišta, Lišta obrázku, Panel zachycení, Stavový řádek, Ukázat vše, Skrýt vše). Stejnou nabídku jako tlačítko Nastavení a&nbsp;další volby otevře i&nbsp;pravé tlačítko myši na titulku okna, takže skryté lišty vrátíte i&nbsp;bez hlavní lišty. Podnabídka <span class="ui">Uložený soubor</span> naposledy uložený soubor otevře v&nbsp;prohlížeči obrázků, přejmenuje nebo přesune do koše (obrázek v&nbsp;okně přitom&nbsp;zůstane).</p>
+<p>Klávesa <kbd>F1</kbd> otevře tuto&nbsp;nápovědu.</p>
+
+<h2 id="zachyceni">2.&nbsp;Zachycení</h2>
+<p>Zachytit lze třemi způsoby: v&nbsp;panelu zachycení vyberte režim a&nbsp;klikněte na <span class="ui">Zachytit</span> (nebo stiskněte <kbd>Enter</kbd>&#8288;, případně na režim dvakrát klikněte), použijte globální klávesovou zkratku, která funguje i&nbsp;při skrytém okně, nebo vyberte režim v&nbsp;nabídce ikony v&nbsp;oznamovací&nbsp;oblasti.</p>
+<p>Před zachycením se okno OKSnap schová a&nbsp;po zachycení se zase ukáže (obojí lze vypnout v&nbsp;Nastavení). Obrazovka se vyfotí v&nbsp;okamžiku spuštění a&nbsp;výběr pak probíhá nad tímto zmrazeným obrázkem, takže zachytíte i&nbsp;otevřenou nabídku nebo rozbalený seznam, který by se jinak&nbsp;zavřel.</p>
+
+<h3>Režimy&nbsp;zachycení</h3>
+<div class="table"><table>
+<thead><tr><th>Režim</th><th>Co&nbsp;dělá</th><th>Zkratka</th></tr></thead>
+<tbody>
+<tr><td>Pevný&nbsp;obdélník</td><td>Obdélník zadané velikosti se pohybuje s&nbsp;kurzorem (kurzor je v&nbsp;jeho levém horním rohu). Kliknutím nebo klávesou Enter ho&nbsp;zachytíte.</td><td><kbd>Ctrl+Shift+F</kbd></td></tr>
+<tr><td>Libovolná&nbsp;oblast</td><td>Táhněte myší, nebo klikněte do prvního a&nbsp;pak do druhého&nbsp;rohu.</td><td><kbd>Ctrl+Shift+A</kbd></td></tr>
+<tr><td>Okno nebo&nbsp;nabídka</td><td>Najeďte na okno, ovládací prvek nebo otevřenou nabídku a&nbsp;klikněte. S&nbsp;podrženou klávesou Ctrl se vybere nejmenší prvek pod kurzorem (tlačítko, pole,&nbsp;panel).</td><td><kbd>Ctrl+Shift+W</kbd></td></tr>
+<tr><td>Celá&nbsp;plocha</td><td>Zachytí celou plochu všech monitorů najednou, bez&nbsp;výběru.</td><td><kbd>Ctrl+Shift+D</kbd></td></tr>
+<tr><td>Opakovat&nbsp;poslední</td><td>Zachytí znovu stejné místo se stejnými rozměry jako minule, bez výběru. Když ještě nic zachyceno nebylo, spustí se Libovolná&nbsp;oblast.</td><td><kbd>Ctrl+Shift+L</kbd></td></tr>
+</tbody>
+</table></div>
+<p>Zkratky lze změnit nebo vypnout v&nbsp;Nastavení, na kartě Klávesové zkratky. Když zkratku už používá jiná aplikace (například běžící MWSnap&nbsp;3), stavový řádek to po spuštění ohlásí a&nbsp;režim v&nbsp;panelu je označený&nbsp;upozorněním.</p>
+
+<h3>Pevné&nbsp;velikosti</h3>
+<p>Pro režim Pevný obdélník zadáte v&nbsp;panelu zachycení šířku a&nbsp;výšku v&nbsp;pixelech (výchozí je 640&nbsp;×&nbsp;420&nbsp;px). Rozbalovací seznam <span class="ui">Uložené velikosti</span> nabízí připravené rozměry, čtvercové do 64&nbsp;px jsou označené jako ikona. Tlačítko <span class="ui">Uložit tuto velikost</span> přidá aktuální rozměr do seznamu. Seznam upravíte v&nbsp;Nastavení na kartě Pevné velikosti. Výchozí seznam je 16&nbsp;×&nbsp;16, 32&nbsp;×&nbsp;32, 48&nbsp;×&nbsp;48, 330&nbsp;×&nbsp;330, 800&nbsp;×&nbsp;600, 1280&nbsp;×&nbsp;720&nbsp;a&nbsp;1920&nbsp;×&nbsp;1080.</p>
+
+<h3>Zpoždění</h3>
+<p>Volba <span class="ui">Zpoždění</span> v&nbsp;panelu zachycení odloží zachycení o&nbsp;3, 5&nbsp;nebo&nbsp;10&nbsp;sekund, abyste stihli připravit obrazovku (otevřít nabídku, najet myší). Odpočet ukazuje stavový řádek a&nbsp;popisek ikony v&nbsp;oznamovací oblasti. Nezávisle na tom čeká aplikace před každým zachycením krátkou prodlevu (výchozí 200&nbsp;ms, nastavuje se v&nbsp;Nastavení na kartě Zachycení), aby se stihlo schovat její&nbsp;okno.</p>
+
+<h3>Ovládání&nbsp;výběru</h3>
+<p>Během výběru je obrazovka ztmavená, vybraná část je ve skutečných barvách a&nbsp;u&nbsp;ní je popisek s&nbsp;rozměrem v&nbsp;pixelech. U&nbsp;kurzoru je lupa se zvětšenými pixely, souřadnicemi X a&nbsp;Y a&nbsp;barvou pixelu pod kurzorem v&nbsp;zápisu HEX. Dole na obrazovce je lišta s&nbsp;nápovědou ke&nbsp;klávesám.</p>
+<div class="table"><table>
+<thead><tr><th>Klávesa</th><th>Účinek</th></tr></thead>
+<tbody>
+<tr><td><kbd>←</kbd>&nbsp;<kbd>→</kbd>&nbsp;<kbd>↑</kbd>&nbsp;<kbd>↓</kbd></td><td>Posun kurzoru o&nbsp;1&nbsp;px (u&nbsp;Pevného obdélníku posun&nbsp;obdélníku).</td></tr>
+<tr><td><kbd>Shift</kbd> +&nbsp;šipky</td><td>Posun&nbsp;o&nbsp;10&nbsp;px.</td></tr>
+<tr><td><kbd>Ctrl</kbd> +&nbsp;šipky</td><td>Libovolná oblast: posun celého rozpracovaného výběru. Pevný obdélník: změna šířky a&nbsp;výšky o&nbsp;1&nbsp;px (se Shiftem&nbsp;o&nbsp;10&nbsp;px).</td></tr>
+<tr><td><kbd>Mezerník</kbd></td><td>Libovolná oblast: přepne na druhý roh výběru, takže můžete doladit i&nbsp;protější&nbsp;roh.</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Libovolná oblast: první stisk zafixuje první roh, druhý zachytí. Ostatní režimy:&nbsp;zachytí.</td></tr>
+<tr><td><kbd>F6</kbd></td><td>Skryje nebo ukáže lupu&nbsp;u&nbsp;kurzoru.</td></tr>
+<tr><td><kbd>+</kbd>&nbsp;<kbd>−</kbd></td><td>Lupa ukáže méně nebo více zvětšených pixelů (od 5&nbsp;do&nbsp;41, výchozí&nbsp;11).</td></tr>
+<tr><td><kbd>Ctrl</kbd></td><td>Okno nebo nabídka: dokud je klávesa podržená, vybírá se nejmenší prvek pod&nbsp;kurzorem.</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Zruší&nbsp;zachycení.</td></tr>
+<tr><td>Pravé&nbsp;tlačítko</td><td>Libovolná oblast: zruší rozpracovaný výběr a&nbsp;můžete začít znovu. Jinak zruší&nbsp;zachycení.</td></tr>
+</tbody>
+</table></div>
+<p>Po zachycení se snímek ukáže v&nbsp;okně, podle nastavení se zkopíruje do schránky, uloží nebo vytiskne a&nbsp;stavový řádek shrne, co se s&nbsp;ním&nbsp;stalo.</p>
+
+<h2 id="upravy">3. Úpravy&nbsp;obrázku</h2>
+<p>Úpravy jsou na Liště obrázku nad plátnem. Pracují se snímkem v&nbsp;okně, ne s&nbsp;uloženým souborem: po úpravě je obrázek označený jako neuložený a&nbsp;uložíte ho přes&nbsp;<kbd>Ctrl+S</kbd>&#8288;.</p>
+<dl>
+<dt>Překlopit vodorovně, Překlopit&nbsp;svisle</dt>
+<dd>Zrcadlově převrátí obrázek zleva doprava nebo shora&nbsp;dolů.</dd>
+<dt>Otočit doleva, Otočit&nbsp;doprava</dt>
+<dd>Otočí obrázek&nbsp;o&nbsp;90°.</dd>
+<dt>Rámeček</dt>
+<dd>Přidá kolem obrázku rámeček, obrázek se o&nbsp;jeho šířku zvětší na každé straně. Typ <span class="ui">Jednoduchý</span> má jednu barvu, <span class="ui">Stínovaný</span> přechází z&nbsp;jedné barvy do druhé od vnějšího okraje dovnitř a&nbsp;<span class="ui">Tlačítko</span> má jinou barvu vlevo nahoře a&nbsp;vpravo dole, volitelně s&nbsp;3D efektem. Šířka je 1&nbsp;až&nbsp;500&nbsp;px. Náhled ukazuje výsledek i&nbsp;nový&nbsp;rozměr.</dd>
+<dt>Kurzor</dt>
+<dd>Vloží do obrázku ukazatel myši. Na výběr je 21&nbsp;typů jako v&nbsp;MWSnap&nbsp;3 (šipka, kříž, textový kurzor, změny velikosti, přesýpací hodiny, ruka a&nbsp;další) a&nbsp;velikost podle systému, 32, 48&nbsp;nebo&nbsp;64&nbsp;px. Hrot kurzoru umístíte kliknutím nebo tažením v&nbsp;náhledu, přesnou polohu zadáte v&nbsp;polích X&nbsp;a&nbsp;Y.</dd>
+<dt>Zpět&nbsp;a&nbsp;Znovu</dt>
+<dd><kbd>Ctrl+Z</kbd> vrátí poslední úpravu, <kbd>Ctrl+Y</kbd> nebo <kbd>Ctrl+Shift+Z</kbd> ji provede znovu. Zpět funguje i&nbsp;pro nový snímek, otevřený nebo vložený obrázek. Počet kroků (výchozí 10) nastavíte v&nbsp;Nastavení na kartě&nbsp;Obecné.</dd>
+<dt>Přiblížení</dt>
+<dd>Ovládání je vpravo ve stavovém řádku: plus, minus a&nbsp;nabídka s&nbsp;úrovněmi od 10&nbsp;do&nbsp;2000&nbsp;% a&nbsp;volbou <span class="ui">Přizpůsobit oknu</span>. Z&nbsp;klávesnice <kbd>Ctrl++</kbd>&#8288;, <kbd>Ctrl+−</kbd>&#8288;, <kbd>Ctrl+0</kbd> (přizpůsobit oknu) a&nbsp;<kbd>Ctrl+1</kbd> (100&nbsp;%), myší <kbd>Ctrl</kbd> + kolečko. Kolečko posouvá obrázek svisle, se Shiftem vodorovně. Větší obrázek posunete také tažením&nbsp;myší.</dd>
+</dl>
+<p>Volba <span class="ui">Ukázat polohu kurzoru v&nbsp;náhledu snímku</span> (karta Zachycení) zakreslí do náhledu značku tam, kde byl kurzor při zachycení. Značka je jen v&nbsp;okně, do obrázku se&nbsp;neukládá.</p>
+
+<h2 id="ukladani">4. Ukládání, kopírování&nbsp;a&nbsp;tisk</h2>
+<h3>Uložit&nbsp;jako</h3>
+<p><kbd>Ctrl+S</kbd> otevře dialog Uložit jako ve složce snímků s&nbsp;předvyplněným názvem podle pravidel pojmenování. Formáty jsou PNG, JPEG, BMP, GIF a&nbsp;TIFF. Na přepsání existujícího souboru se dialog zeptá, pokud to v&nbsp;Nastavení&nbsp;nevypnete.</p>
+
+<h3>Automatické&nbsp;ukládání</h3>
+<p>Při prvním spuštění se aplikace zeptá, kam ukládat snímky. Můžete vybrat složku pro automatické ukládání, nebo neukládat automaticky: snímek pak zůstane v&nbsp;okně a&nbsp;ve schránce a&nbsp;uložíte ho sami. Změnit to jde kdykoli přepínačem <span class="ui">Automatické ukládání</span> na hlavní liště, v&nbsp;nabídce ikony v&nbsp;oznamovací oblasti nebo&nbsp;v&nbsp;Nastavení.</p>
+<p>Se zapnutým automatickým ukládáním se každý nový snímek uloží sám do nastavené složky (výchozí je složka Snímky ve vaší složce Obrázky). Automatické ukládání nikdy nepřepíše existující soubor. Pokud do složky Windows nedovolí zapisovat (například ji chrání ochrana složek), aplikace nabídne výběr jiné&nbsp;složky.</p>
+
+<h3>Názvy&nbsp;souborů</h3>
+<p>Název se skládá podle vzoru v&nbsp;Nastavení (karta Ukládání a&nbsp;tisk), výchozí vzor je&nbsp;<code>snimek-{datum}-{cas}</code>&#8288;.</p>
+<ul>
+<li><code>{datum}</code> se nahradí datem ve tvaru <code>2026-11-29</code>&#8288;, <code>{cas}</code> časem ve tvaru <code>143005</code> (hodiny, minuty,&nbsp;sekundy).</li>
+<li>Když soubor s&nbsp;daným názvem už existuje, přidá se za název <code>-2</code>&#8288;, <code>-3</code> a&nbsp;tak&nbsp;dále.</li>
+<li><span class="ui">Číslovat soubory</span> přidá za název číslo v&nbsp;rozsahu od do (výchozí 1&nbsp;až&nbsp;999). Čísla se doplní nulami na počet číslic horní meze (001, 002…) a&nbsp;obsazená čísla se přeskočí. Když jsou všechna čísla v&nbsp;rozsahu obsazená, snímek se neuloží a&nbsp;aplikace na to&nbsp;upozorní.</li>
+<li><span class="ui">Přidat datum a&nbsp;čas</span> přidá na konec datum a&nbsp;čas podle vlastního formátu, výchozí je <code>yyyy-mm-dd hh_nn_ss</code>&#8288;. Značky: <code>yyyy</code> rok (&#8288;<code>yy</code> dvoumístně), <code>mm</code> měsíc, <code>dd</code> den, <code>hh</code> hodina, <code>nn</code> minuta, <code>ss</code> sekunda, <code>zzz</code> milisekundy. Jako v&nbsp;MWSnap&nbsp;3 znamená <code>mm</code> hned za hodinami minuty. Ostatní znaky se&nbsp;opíšou.</li>
+<li>Části názvu se spojí pomlčkou, pokud název už nekončí pomlčkou, podtržítkem, mezerou nebo tečkou. Znaky, které Windows v&nbsp;názvu souboru nedovolí, se nahradí&nbsp;pomlčkou.</li>
+<li><span class="ui">Ptát se na název u&nbsp;každého snímku</span> otevře při automatickém ukládání dialog s&nbsp;předvyplněným názvem. Zrušením dialogu se snímek neuloží, ale zůstane&nbsp;v&nbsp;okně.</li>
+</ul>
+<p>Popisek u&nbsp;pole Název souboru ukazuje, jak bude vypadat název příštího&nbsp;snímku.</p>
+
+<h3>Formát&nbsp;a&nbsp;kvalita</h3>
+<ul>
+<li><span class="ui">Kvalita JPEG</span> 1&nbsp;až&nbsp;100 (výchozí 90). Vyšší kvalita znamená větší&nbsp;soubor.</li>
+<li><span class="ui">Barevná hloubka</span> 1, 4, 8, 15, 16, 24&nbsp;nebo&nbsp;32&nbsp;bitů (s&nbsp;alfa kanálem). Nabízí se jen hloubky, které zvolený formát umí: JPEG jen 24&nbsp;bitů, GIF nejvýš 8&nbsp;bitů, 15&nbsp;a&nbsp;16&nbsp;bitů jen&nbsp;BMP.</li>
+<li><span class="ui">Průhledná barva</span> (jen PNG a&nbsp;GIF): barva vybraného pixelu (vlevo nahoře, vpravo nahoře, vlevo dole, vpravo dole nebo uprostřed) bude v&nbsp;uloženém souboru&nbsp;průhledná.</li>
+</ul>
+
+<h3>Schránka a&nbsp;otevření&nbsp;obrázku</h3>
+<p><kbd>Ctrl+C</kbd> zkopíruje obrázek do schránky (jako bitmapu i&nbsp;jako PNG), <kbd>Ctrl+V</kbd> vloží obrázek ze schránky do okna. Volba <span class="ui">Automaticky kopírovat do schránky</span> (výchozí zapnutá) zkopíruje každý nový snímek sama. Snímky se neukládají do historie schránky (<kbd>Win+V</kbd>) ani do cloudové&nbsp;schránky. <kbd>Ctrl+O</kbd> otevře obrázek ze souboru (PNG, JPEG, BMP, GIF, TIFF, WebP, JPEG XR, ICO), který pak můžete upravit&nbsp;a&nbsp;uložit.</p>
+
+<h3>Tisk</h3>
+<p><kbd>Ctrl+P</kbd> otevře dialog Tisk s&nbsp;náhledem a&nbsp;pak systémový dialog tiskárny.&nbsp;Volby:</p>
+<ul>
+<li><span class="ui">Kopie</span> a&nbsp;<span class="ui">Orientace</span> (na výšku, na&nbsp;šířku).</li>
+<li><span class="ui">Pozice</span>: na střed, nebo vlevo&nbsp;nahoře.</li>
+<li><span class="ui">Velikost</span>: Originál (1 pixel obrazovky má na papíře stejnou délku jako na monitoru), Měřítko v&nbsp;procentech, nebo Přizpůsobit stránce. Obrázek, který se nevejde, se zmenší na stránku. <span class="ui">Vyhlazení</span> zlepší vzhled zmenšeného nebo zvětšeného&nbsp;obrázku.</li>
+<li><span class="ui">Záhlaví</span> a&nbsp;<span class="ui">Zápatí</span>: text nad a&nbsp;pod obrázkem. Proměnné: <code>{soubor}</code> název souboru, <code>{datum}</code> a&nbsp;<code>{cas}</code> datum a&nbsp;čas tisku, <code>{sirka}</code> a&nbsp;<code>{vyska}</code> rozměr obrázku v&nbsp;pixelech, <code>{stranka}</code> pořadí výtisku a&nbsp;<code>{stranek}</code> počet&nbsp;výtisků.</li>
+</ul>
+<p>Okraj stránky je 10&nbsp;mm od hrany papíru. Volba <span class="ui">Automaticky tisknout</span> (karta Ukládání a&nbsp;tisk) pošle každý nový snímek bez dotazu na výchozí tiskárnu s&nbsp;posledním&nbsp;nastavením.</p>
+
+<h2 id="nastroje">5.&nbsp;Nástroje</h2>
+<p>Nástroje jsou malá okna, která zůstávají nad ostatními okny. Otevřete je tlačítky na hlavní liště, z&nbsp;nabídky ikony v&nbsp;oznamovací oblasti nebo globálními zkratkami. Každý nástroj zavře <kbd>Esc</kbd> a&nbsp;při příštím otevření je na stejném&nbsp;místě.</p>
+<dl>
+<dt>Pravítko&nbsp;(&#8288;<kbd>Ctrl+Alt+R</kbd>&#8288;)</dt>
+<dd>Měří vzdálenosti na obrazovce v&nbsp;pixelech a&nbsp;ukazuje polohu kurzoru na stupnici. Délku změníte tažením za konec nebo šipkami (se Shiftem o&nbsp;10&nbsp;px), <kbd>Ctrl</kbd> + šipky posunou celé pravítko. <kbd>Mezerník</kbd> přepne mezi vodorovným a&nbsp;svislým pravítkem. Barvu pravítka vyberete tlačítkem v&nbsp;záhlaví nebo v&nbsp;nabídce pravého&nbsp;tlačítka.</dd>
+<dt>Lupa&nbsp;(&#8288;<kbd>Ctrl+Alt+Z</kbd>&#8288;)</dt>
+<dd>Zvětší okolí kurzoru 2× až 16×, zvětšení mění <kbd>+</kbd> a&nbsp;<kbd>−</kbd>&#8288;. <kbd>G</kbd> zapne mřížku pixelů, <kbd>Mezerník</kbd> přepíná sledování kurzoru. Šipky posouvají kurzor (nebo sledovaný bod, když lupa kurzor nesleduje) o&nbsp;1&nbsp;px, se Shiftem o&nbsp;10&nbsp;px. <kbd>Ctrl+C</kbd> zkopíruje barvu středového pixelu v&nbsp;zápisu&nbsp;HEX.</dd>
+<dt>Kapátko barev&nbsp;(&#8288;<kbd>Ctrl+Alt+C</kbd>&#8288;)</dt>
+<dd>Tlačítko <span class="ui">Vybrat z&nbsp;obrazovky</span> (nebo <kbd>Enter</kbd>&#8288;) spustí výběr: klikněte kamkoli na obrazovce, šipky posouvají kurzor o&nbsp;1&nbsp;px (se Shiftem o&nbsp;10&nbsp;px), <kbd>Enter</kbd> nebo <kbd>Mezerník</kbd> barvu vybere a&nbsp;<kbd>Esc</kbd> výběr zruší. Barva se ukáže jako RGB, HSL, HTML, Delphi a&nbsp;nejbližší systémová barva, každý zápis má vlastní tlačítko pro kopírování. <kbd>Ctrl+C</kbd> zkopíruje zápis HTML. Kapátko si pamatuje posledních šest&nbsp;barev.</dd>
+<dt>Informace o&nbsp;okně&nbsp;(&#8288;<kbd>Ctrl+Alt+I</kbd>&#8288;)</dt>
+<dd>Přetáhněte zaměřovač na okno, nebo podržte <kbd>Ctrl+Shift</kbd> a&nbsp;ukazujte myší. Nalezené okno se zvýrazní rámečkem a&nbsp;nástroj ukáže jeho titulek, třídu, handle, rodiče, vlastníka, proces, vlákno, obdélník, velikost, klientskou oblast, styl, rozšířený styl, ID prvku a&nbsp;DPI. <kbd>Ctrl+C</kbd> zkopíruje všechny údaje jako text. Tlačítko <span class="ui">Zachytit toto okno</span> nalezené okno zachytí do OKSnap&nbsp;Next.</dd>
+</dl>
+
+<h2 id="nastaveni">6.&nbsp;Nastavení</h2>
+<p>Nastavení otevřete klávesou <kbd>Ctrl+G</kbd>&#8288;, z&nbsp;nabídky dalších voleb na hlavní liště nebo z&nbsp;nabídky ikony v&nbsp;oznamovací oblasti. Změny potvrdíte tlačítkem OK nebo Použít, Zrušit je&nbsp;zahodí.</p>
+<dl>
+<dt>Obecné</dt>
+<dd>Jazyk (podle Windows, čeština, angličtina; změna se projeví po restartu aplikace), Spouštět s&nbsp;Windows, Spustit minimalizovaně (jen ikona v&nbsp;oznamovací oblasti), Vždy zobrazit ikonu v&nbsp;oznamovací oblasti, Minimalizovat do oznamovací oblasti, Zavřít křížkem do oznamovací oblasti (jinak křížek aplikaci ukončí), Potvrdit přepsání souboru a&nbsp;Počet kroků Zpět (5, 10, 20,&nbsp;50&nbsp;nebo&nbsp;100).</dd>
+<dt>Zachycení</dt>
+<dd>Skrýt OKSnap před zachycením, Obnovit OKSnap po zachycení, Prodleva před zachycením (0&nbsp;až&nbsp;2000&nbsp;ms, na pomalejších počítačích nastavte víc), Automaticky kopírovat do schránky, Lupa u&nbsp;kurzoru při výběru a&nbsp;Ukázat polohu kurzoru v&nbsp;náhledu&nbsp;snímku.</dd>
+<dt>Ukládání&nbsp;a&nbsp;tisk</dt>
+<dd>Automatické ukládání, Složka, Ptát se na název u&nbsp;každého snímku, Název souboru, Číslovat soubory (od, do), Přidat datum a&nbsp;čas, Formát, Kvalita JPEG, Barevná hloubka, Průhledná barva a&nbsp;Automaticky tisknout. Podrobnosti jsou v&nbsp;kapitole <a href="#ukladani">Ukládání, kopírování&nbsp;a&nbsp;tisk</a>.</dd>
+<dt>Pevné&nbsp;velikosti</dt>
+<dd>Seznam velikostí pro režim Pevný obdélník v&nbsp;pořadí, jak se nabízejí. Velikost lze smazat nebo posunout nahoru, novou přidáte zadáním šířky a&nbsp;výšky (1&nbsp;až&nbsp;30 000&nbsp;px). Tlačítko Obnovit výchozí vrátí původní&nbsp;seznam.</dd>
+<dt>Klávesové&nbsp;zkratky</dt>
+<dd>Zkratky pěti režimů zachycení a&nbsp;čtyř nástrojů. Každou lze vypnout přepínačem, nebo změnit tlačítkem Změnit a&nbsp;stiskem nové kombinace (Ctrl, Alt nebo Shift s&nbsp;písmenem či číslicí, nebo F1 až F24; Esc změnu zruší). Karta upozorní, když dvě akce mají stejnou zkratku nebo když ji už používá jiná aplikace. Volba Při spuštění upozornit na kolize zkratek zapne hlášení ve stavovém&nbsp;řádku.</dd>
+<dt>Vzhled</dt>
+<dd>Motiv (podle Windows, světlý, tmavý) a&nbsp;Pozadí plátna (podle motivu, nebo vlastní barva). Mezi světlým a&nbsp;tmavým vzhledem přepíná také tlačítko se sluncem nebo měsícem v&nbsp;záhlaví&nbsp;okna.</dd>
+<dt>Zvuky</dt>
+<dd>Přehrávat zvuky a&nbsp;zvuk pro kopírování do schránky, vložení ze schránky, uložení a&nbsp;chybu: žádný, vestavěný systémový, nebo vlastní soubor .wav. Tlačítko Přehrát zvuk&nbsp;přehraje.</dd>
+</dl>
+
+<h2 id="zkratky">7. Klávesové&nbsp;zkratky</h2>
+<h3>Globální (fungují v&nbsp;celém&nbsp;systému)</h3>
+<p>Výchozí hodnoty, změníte je v&nbsp;Nastavení na kartě Klávesové&nbsp;zkratky.</p>
+<div class="table"><table>
+<thead><tr><th>Zkratka</th><th>Akce</th></tr></thead>
+<tbody>
+<tr><td><kbd>Ctrl+Shift+F</kbd></td><td>Pevný&nbsp;obdélník</td></tr>
+<tr><td><kbd>Ctrl+Shift+A</kbd></td><td>Libovolná&nbsp;oblast</td></tr>
+<tr><td><kbd>Ctrl+Shift+W</kbd></td><td>Okno nebo&nbsp;nabídka</td></tr>
+<tr><td><kbd>Ctrl+Shift+D</kbd></td><td>Celá&nbsp;plocha</td></tr>
+<tr><td><kbd>Ctrl+Shift+L</kbd></td><td>Opakovat&nbsp;poslední</td></tr>
+<tr><td><kbd>Ctrl+Alt+R</kbd></td><td>Pravítko</td></tr>
+<tr><td><kbd>Ctrl+Alt+Z</kbd></td><td>Lupa</td></tr>
+<tr><td><kbd>Ctrl+Alt+C</kbd></td><td>Kapátko&nbsp;barev</td></tr>
+<tr><td><kbd>Ctrl+Alt+I</kbd></td><td>Informace&nbsp;o&nbsp;okně</td></tr>
+</tbody>
+</table></div>
+<h3>V&nbsp;hlavním&nbsp;okně</h3>
+<div class="table"><table>
+<thead><tr><th>Zkratka</th><th>Akce</th></tr></thead>
+<tbody>
+<tr><td><kbd>Enter</kbd></td><td>Zachytit vybraným&nbsp;režimem</td></tr>
+<tr><td><kbd>↑</kbd>&nbsp;<kbd>↓</kbd></td><td>Vybrat předchozí nebo další režim v&nbsp;panelu&nbsp;zachycení</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Schovat okno (aplikace dál běží v&nbsp;oznamovací&nbsp;oblasti)</td></tr>
+<tr><td><kbd>Ctrl+O</kbd></td><td>Otevřít&nbsp;obrázek</td></tr>
+<tr><td><kbd>Ctrl+S</kbd></td><td>Uložit&nbsp;jako</td></tr>
+<tr><td><kbd>Ctrl+C</kbd></td><td>Kopírovat do&nbsp;schránky</td></tr>
+<tr><td><kbd>Ctrl+V</kbd></td><td>Vložit ze&nbsp;schránky</td></tr>
+<tr><td><kbd>Ctrl+P</kbd></td><td>Tisk</td></tr>
+<tr><td><kbd>Ctrl+Z</kbd></td><td>Zpět</td></tr>
+<tr><td><kbd>Ctrl+Y</kbd>&#8288;,&nbsp;<kbd>Ctrl+Shift+Z</kbd></td><td>Znovu</td></tr>
+<tr><td><kbd>Ctrl+G</kbd></td><td>Nastavení</td></tr>
+<tr><td><kbd>Ctrl++</kbd>&#8288;,&nbsp;<kbd>Ctrl+−</kbd></td><td>Přiblížit, oddálit (také <kbd>Ctrl</kbd> +&nbsp;kolečko)</td></tr>
+<tr><td><kbd>Ctrl+0</kbd></td><td>Přizpůsobit&nbsp;oknu</td></tr>
+<tr><td><kbd>Ctrl+1</kbd></td><td>Přiblížení&nbsp;100&nbsp;%</td></tr>
+<tr><td><kbd>F1</kbd></td><td>Nápověda</td></tr>
+</tbody>
+</table></div>
+<h3>Při výběru na&nbsp;obrazovce</h3>
+<div class="table"><table>
+<thead><tr><th>Zkratka</th><th>Akce</th></tr></thead>
+<tbody>
+<tr><td>Šipky</td><td>Posun o&nbsp;1&nbsp;px, se <kbd>Shift</kbd>&nbsp;o&nbsp;10&nbsp;px</td></tr>
+<tr><td><kbd>Ctrl</kbd> +&nbsp;šipky</td><td>Posun celého výběru, u&nbsp;Pevného obdélníku změna&nbsp;velikosti</td></tr>
+<tr><td><kbd>Mezerník</kbd></td><td>Druhý roh&nbsp;výběru</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Začít výběr nebo&nbsp;zachytit</td></tr>
+<tr><td><kbd>F6</kbd></td><td>Lupa&nbsp;u&nbsp;kurzoru</td></tr>
+<tr><td><kbd>+</kbd>&nbsp;<kbd>−</kbd></td><td>Méně nebo více pixelů&nbsp;v&nbsp;lupě</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Zrušit</td></tr>
+</tbody>
+</table></div>
+<h3>V&nbsp;nástrojích</h3>
+<div class="table"><table>
+<thead><tr><th>Zkratka</th><th>Akce</th></tr></thead>
+<tbody>
+<tr><td><kbd>Esc</kbd></td><td>Zavřít nástroj (v&nbsp;kapátku a&nbsp;informacích o&nbsp;okně nejdřív zruší rozpracovaný&nbsp;výběr)</td></tr>
+<tr><td><kbd>Mezerník</kbd></td><td>Pravítko: otočit. Lupa: sledovat&nbsp;kurzor.</td></tr>
+<tr><td>Šipky</td><td>Pravítko: délka. Lupa a&nbsp;kapátko: posun kurzoru. Se <kbd>Shift</kbd>&nbsp;o&nbsp;10&nbsp;px.</td></tr>
+<tr><td><kbd>Ctrl</kbd> +&nbsp;šipky</td><td>Pravítko: posun&nbsp;pravítka</td></tr>
+<tr><td><kbd>+</kbd>&nbsp;<kbd>−</kbd></td><td>Lupa:&nbsp;zvětšení</td></tr>
+<tr><td><kbd>G</kbd></td><td>Lupa: mřížka&nbsp;pixelů</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Kapátko: vybrat z&nbsp;obrazovky, potvrdit&nbsp;barvu</td></tr>
+<tr><td><kbd>Ctrl+C</kbd></td><td>Lupa: HEX barva. Kapátko: zápis HTML. Informace o&nbsp;okně: všechny&nbsp;údaje.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="oznamovaci-oblast">8. Oznamovací oblast&nbsp;a&nbsp;spouštění</h2>
+<p>Ikona OKSnap je v&nbsp;oznamovací oblasti hlavního panelu. Kliknutím na ni otevřete hlavní okno. Pravým tlačítkem otevřete nabídku s&nbsp;režimy zachycení, nástroji, přepínačem Automatické ukládání, položkami Otevřít složku snímků, Nastavení, Zobrazit, Otevřít OKSnap&nbsp;a&nbsp;Ukončit.</p>
+<ul>
+<li>Křížek v&nbsp;záhlaví okno jen schová do oznamovací oblasti a&nbsp;aplikace dál reaguje na zkratky. Úplně ji ukončíte položkou <span class="ui">Ukončit</span>. Chování křížku i&nbsp;tlačítka minimalizace se nastavuje na kartě&nbsp;Obecné.</li>
+<li>Bez volby <span class="ui">Vždy zobrazit ikonu v&nbsp;oznamovací oblasti</span> je ikona vidět jen tehdy, když je okno&nbsp;schované.</li>
+<li><span class="ui">Spouštět s&nbsp;Windows</span> spustí aplikaci po přihlášení se schovaným oknem. <span class="ui">Spustit minimalizovaně</span> platí pro každé&nbsp;spuštění.</li>
+<li>Aplikace běží jen jednou. Když ji spustíte znovu, ukáže se okno už běžící&nbsp;kopie.</li>
+<li>Poloha a&nbsp;velikost okna i&nbsp;vybraný režim se pamatují do příštího&nbsp;spuštění.</li>
+</ul>
+<h3>Příkazová&nbsp;řádka</h3>
+<div class="table"><table>
+<thead><tr><th>Parametr</th><th>Účinek</th></tr></thead>
+<tbody>
+<tr><td><code>--hidden</code></td><td>Spustit se schovaným oknem, jen s&nbsp;ikonou v&nbsp;oznamovací&nbsp;oblasti.</td></tr>
+<tr><td><code>--lang cs</code>, <code>--lang en</code></td><td>Jazyk rozhraní jen pro toto spuštění, nastavení se&nbsp;nemění.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="soubor-nastaveni">9. Soubor&nbsp;nastavení</h2>
+<p>Nastavení se ukládá do souboru <code class="path">%APPDATA%\OKSnap\oksnap.ini</code>&#8288;. Výjimkou je přenosný režim: když ve složce s&nbsp;programem už leží soubor <code>oksnap.ini</code> a&nbsp;do složky jde zapisovat, použije se ten, takže aplikaci můžete nosit i&nbsp;s&nbsp;nastavením na USB&nbsp;disku. Soubor ve složce s&nbsp;programem aplikace sama nikdy&nbsp;nezaloží.</p>
+<p>Položka <span class="ui">Upravit soubor nastavení</span> v&nbsp;nabídce dalších voleb otevře soubor v&nbsp;Poznámkovém bloku. Změny provedené přímo v&nbsp;souboru se projeví po restartu aplikace. V&nbsp;souboru jsou i&nbsp;hodnoty, které okno Nastavení nemá, například poloha a&nbsp;nastavení nástrojů nebo volby&nbsp;tisku.</p>
+<p class="note">Soubor je v&nbsp;kódování UTF-16, aby správně fungovaly cesty s&nbsp;diakritikou. Při ruční úpravě ho uložte ve stejném&nbsp;kódování.</p>
+
+<h2 id="pozadavky">10. Požadavky, soukromí a&nbsp;časté&nbsp;otázky</h2>
+<h3>Požadavky</h3>
+<ul>
+<li>Windows&nbsp;11 nebo Windows&nbsp;10 od verze 1703, 64bitová (x64). Na Windows&nbsp;10 starších než verze 2004 se okna nástrojů mohou objevit na&nbsp;snímku.</li>
+<li>Program má kolem 600&nbsp;KB, v&nbsp;klidu zabere asi 3&nbsp;MB paměti a&nbsp;nevytěžuje&nbsp;procesor.</li>
+<li>Nic se neinstaluje, žádné další knihovny ani&nbsp;runtime.</li>
+</ul>
+<h3>Soukromí</h3>
+<ul>
+<li>OKSnap nikdy nekomunikuje po síti: žádná telemetrie, statistiky ani kontrola&nbsp;aktualizací.</li>
+<li>Snímky zkopírované do schránky se neukládají do historie schránky (<kbd>Win+V</kbd>) a&nbsp;neposílají se do cloudové schránky na&nbsp;další&nbsp;zařízení.</li>
+<li>Na disk se zapisuje jen to, co uložíte, a&nbsp;soubor&nbsp;nastavení.</li>
+</ul>
+<h3>Časté&nbsp;otázky</h3>
+<dl>
+<dt>Při prvním spuštění se ukáže „Systém Windows ochránil váš&nbsp;počítač“.</dt>
+<dd>Takto filtr SmartScreen hlásí program, který zatím stáhlo málo lidí. Klikněte na <span class="ui">Další informace</span> a&nbsp;pak na <span class="ui">Přesto&nbsp;spustit</span>. Dotaz se už&nbsp;nezopakuje.</dd>
+<dt>Snímek se neuložil do složky Obrázky.</dt>
+<dd>Nejspíš ho zablokoval Řízený přístup ke složkám v&nbsp;programu Zabezpečení Windows. OKSnap v&nbsp;tom případě ukáže chybu. Buď zvolte v&nbsp;Nastavení jinou složku, nebo aplikaci povolte: <span class="ui">Zabezpečení Windows, Ochrana před viry a&nbsp;hrozbami, Ochrana před ransomwarem, Povolit aplikaci přes Řízený přístup ke&nbsp;složkám</span>.</dd>
+<dt>Klávesová zkratka&nbsp;nefunguje.</dt>
+<dd>Zkratku už používá jiný program. OKSnap na to upozorní po spuštění. V&nbsp;Nastavení na kartě <span class="ui">Klávesové zkratky</span> nastavte jinou, nebo zkratku uvolněte v&nbsp;druhém&nbsp;programu.</dd>
+<dt>Jak mít nastavení na USB&nbsp;disku?</dt>
+<dd>Zkopírujte <code class="path">%APPDATA%\OKSnap\oksnap.ini</code> do složky s&nbsp;programem. Když tam soubor leží a&nbsp;do složky jde zapisovat, aplikace používá&nbsp;ten.</dd>
+<dt>Jak aplikaci&nbsp;odinstalovat?</dt>
+<dd>V&nbsp;Nastavení vypněte <span class="ui">Spouštět s&nbsp;Windows</span>, aplikaci ukončete a&nbsp;smažte <code>OKSnap.exe</code> i&nbsp;složku <code class="path">%APPDATA%\OKSnap</code>&#8288;. Nic dalšího v&nbsp;systému&nbsp;nezůstane.</dd>
+</dl>
+
+<footer>OKSnap, inspirováno programem MWSnap&nbsp;3 od&nbsp;Mirka Wójtowicze. Šířeno pod licencí GNU&nbsp;GPL.&nbsp;<a href="#top">Nahoru</a></footer>
+</main>
+</body>
+</html>

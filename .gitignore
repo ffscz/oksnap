@@ -1,0 +1,16 @@
+# Sestavení a výstupy testů
+build/
+test/ui/
+*.log
+*.obj
+*.res
+*.ini
+
+# Pracovní podklady, které do repozitáře nepatří
+.impeccable/
+.playwright-mcp/
+navrh-ui/
+predloha/
+test/next_0.png
+tools/i18n_texty.txt
+tools/help_wire.py
