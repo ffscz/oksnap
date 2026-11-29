@@ -95,6 +95,8 @@ OKSnap never talks to the network: no telemetry, no statistics, no update checks
 It writes only the files you save and its settings file, `%APPDATA%\OKSnap\oksnap.ini`.
 For portable use, copy that file next to the executable.
 
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
 ## Security
 
 The executable is built with Control Flow Guard, CET shadow stack compatibility, EH continuation metadata and ASLR.
@@ -105,6 +107,20 @@ It runs as a normal user and needs no administrator rights.
 
 Until the executable is code signed and builds up reputation, Windows SmartScreen may show "Windows protected your PC".
 Click **More info** and then **Run anyway**.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+Release binaries are built from this repository by [GitHub Actions](.github/workflows/build.yml) on GitHub-hosted runners and signed only after manual approval of each release.
+
+Team roles:
+- Committers and reviewers: [ffscz](https://github.com/ffscz)
+- Approvers: [ffscz](https://github.com/ffscz)
+
+Changes from other contributors are merged only after review by a committer.
+All team members use multi-factor authentication for GitHub and SignPath.
+See [Privacy](#privacy) for what the program does with your data.
 
 ## Building
 

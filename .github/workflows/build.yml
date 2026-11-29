@@ -13,39 +13,84 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      version: ${{ steps.check.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build
         shell: cmd
         run: call build.cmd
 
       - name: Check the executable
+        id: check
         shell: pwsh
         run: |
           $exe = Get-Item build\OKSnap.exe
           "OKSnap.exe: $($exe.Length) B"
-          (Get-FileHash $exe -Algorithm SHA256).Hash | Tee-Object build\OKSnap.exe.sha256
+          "SHA-256: $((Get-FileHash $exe -Algorithm SHA256).Hash)"
+          "Product version: $($exe.VersionInfo.ProductVersion)"
+          if ($env:GITHUB_REF -like 'refs/tags/v*' -and "v$($exe.VersionInfo.ProductVersion)" -ne $env:GITHUB_REF_NAME) {
+            throw "Tag $env:GITHUB_REF_NAME does not match product version $($exe.VersionInfo.ProductVersion)"
+          }
+          "version=$($exe.VersionInfo.ProductVersion)" >> $env:GITHUB_OUTPUT
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload the unsigned executable
+        id: upload
+        uses: actions/upload-artifact@v7
         with:
-          name: OKSnap
-          path: |
-            build/OKSnap.exe
-            build/OKSnap.exe.sha256
+          name: OKSnap-unsigned
+          path: build/OKSnap.exe
+          if-no-files-found: error
+
+  # Signing through SignPath Foundation. Runs for version tags once the repository
+  # variable SIGNPATH_ORGANIZATION_ID and the secret SIGNPATH_API_TOKEN are set.
+  # Every signing request waits for manual approval in SignPath.
+  sign:
+    if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Submit the signing request
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'oksnap' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'initial' }}
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          parameters: |
+            version: "${{ needs.build.outputs.version }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 21000
+          output-artifact-directory: signed
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OKSnap-signed
+          path: signed/OKSnap.exe
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped')
+    needs: [build, sign]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
-          name: OKSnap
+          name: ${{ needs.sign.result == 'success' && 'OKSnap-signed' || 'OKSnap-unsigned' }}
+
       - name: Create a draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" OKSnap.exe OKSnap.exe.sha256 --repo "$GITHUB_REPOSITORY" --draft --title "OKSnap $GITHUB_REF_NAME" --generate-notes
+        run: |
+          sha256sum OKSnap.exe | cut -d' ' -f1 | tr 'a-f' 'A-F' > OKSnap.exe.sha256
+          cat OKSnap.exe.sha256
+          gh release create "$GITHUB_REF_NAME" OKSnap.exe OKSnap.exe.sha256 --repo "$GITHUB_REPOSITORY" --draft --title "OKSnap $GITHUB_REF_NAME" --generate-notes

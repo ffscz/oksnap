@@ -50,11 +50,25 @@ Měřeno na stejném počítači v&nbsp;klidu po spuštění:
 OKSnap nikdy nekomunikuje po síti: žádná telemetrie, statistiky ani kontrola aktualizací.
 Zapisuje jen soubory, které uložíte, a&nbsp;soubor nastavení `%APPDATA%\OKSnap\oksnap.ini`.
 Pro přenosné použití ho zkopírujte vedle exe.
+Program nepředává žádné informace jiným systémům v&nbsp;síti, pokud o&nbsp;to výslovně nepožádá uživatel nebo ten, kdo ho instaluje či provozuje.
 
 ## První spuštění
 
 Dokud exe nemá digitální podpis a&nbsp;pověst, může Windows SmartScreen ukázat „Systém Windows ochránil váš počítač“.
 Klikněte na **Další informace** a&nbsp;pak na **Přesto spustit**.
+
+## Zásady podepisování kódu (Code signing policy)
+
+Bezplatné podepisování kódu poskytuje [SignPath.io](https://about.signpath.io/), certifikát vydává [SignPath Foundation](https://signpath.org/).
+
+Vydávané soubory sestavuje z&nbsp;tohoto repozitáře [GitHub Actions](.github/workflows/build.yml) na serverech GitHubu a&nbsp;podepisují se až po ručním schválení každého vydání.
+
+Role v&nbsp;týmu:
+- Autoři a&nbsp;revize změn: [ffscz](https://github.com/ffscz)
+- Schvalování podpisu: [ffscz](https://github.com/ffscz)
+
+Změny od dalších přispěvatelů se slučují až po kontrole autorem.
+Všichni členové týmu používají vícefázové ověření na GitHubu i&nbsp;v&nbsp;SignPath.
 
 ## Poděkování
 

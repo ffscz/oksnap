@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for OKSnap. Paste it into the SignPath project
+  (Artifact configurations, slug "initial"). The GitHub artifact OKSnap-unsigned is a ZIP
+  with OKSnap.exe at its root. The build passes the parameter "version" (product version
+  read from the executable, for example 0.1.0).
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="OKSnap.exe" product-name="OKSnap" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>
