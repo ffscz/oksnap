@@ -12,7 +12,7 @@
 #include <vector>
 
 #define APP_NAME L"OKSnap"
-#define APP_VERSION L"0.1.0"
+#define APP_VERSION L"0.1.1"
 
 enum class Mode { Fixed = 0, Area = 1, Window = 2, Desktop = 3, Last = 4 };
 constexpr int kModeCount = 5;

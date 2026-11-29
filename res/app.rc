@@ -8,8 +8,8 @@
 202 RCDATA "help\\help-en.html.z"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION 0,1,1,0
+PRODUCTVERSION 0,1,1,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS VOS_NT_WINDOWS32
@@ -21,9 +21,9 @@ BEGIN
         BLOCK "040504b0"
         BEGIN
             VALUE "FileDescription", "OKSnap"
-            VALUE "FileVersion", "0.1.0"
+            VALUE "FileVersion", "0.1.1"
             VALUE "ProductName", "OKSnap"
-            VALUE "ProductVersion", "0.1.0"
+            VALUE "ProductVersion", "0.1.1"
             VALUE "LegalCopyright", "GNU GPL v3 or later"
             VALUE "OriginalFilename", "OKSnap.exe"
         END

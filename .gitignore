@@ -11,6 +11,7 @@ test/ui/
 .playwright-mcp/
 navrh-ui/
 predloha/
+handoff/
 test/next_0.png
 tools/i18n_texty.txt
 tools/help_wire.py
