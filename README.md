@@ -93,7 +93,7 @@ The defaults can be changed in Settings.
 
 OKSnap never talks to the network: no telemetry, no statistics, no update checks.
 It writes only the files you save and its settings file, `%APPDATA%\OKSnap\oksnap.ini`.
-For portable use, copy that file next to the executable.
+For portable use, copy that file next to the&nbsp;executable.
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
