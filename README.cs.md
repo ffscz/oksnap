@@ -60,7 +60,7 @@ Klikněte na **Další informace** a&nbsp;pak na **Přesto spustit**.
 ## Zapojte se
 
 Dotazy a&nbsp;nápady pište do [Discussions](https://github.com/ffscz/oksnap/discussions), chyby hlaste v&nbsp;[Issues](https://github.com/ffscz/oksnap/issues).
-Návod pro přispěvatele je v&nbsp;angličtině v&nbsp;[CONTRIBUTING.md](CONTRIBUTING.md).
+Návod pro přispěvatele je v&nbsp;angličtině&nbsp;v&nbsp;[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Poděkování
 

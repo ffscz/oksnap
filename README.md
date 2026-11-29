@@ -123,7 +123,7 @@ Every push is built by GitHub Actions, see [.github/workflows/build.yml](.github
 ## Contributing
 
 Questions and ideas are welcome in [Discussions](https://github.com/ffscz/oksnap/discussions), bugs in [Issues](https://github.com/ffscz/oksnap/issues).
-Before sending a pull request, please read [CONTRIBUTING.md](CONTRIBUTING.md).
+Before sending a pull request, please read&nbsp;[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
