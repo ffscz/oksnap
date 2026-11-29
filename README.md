@@ -6,7 +6,7 @@ A ruler, a loupe, a color picker and a window inspector are built in.
 
 [Česky](README.cs.md)
 
-![OKSnap main window](docs/screenshots/main-light.png)
+![OKSnap: capture modes, zoom, dark theme and tools](docs/screenshots/demo.gif)
 
 ## Why OKSnap
 

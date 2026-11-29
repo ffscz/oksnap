@@ -6,7 +6,7 @@ Navíc má pravítko, lupu, kapátko barev a&nbsp;informace o&nbsp;okně.
 
 [English](README.md)
 
-![Hlavní okno OKSnap](docs/screenshots/main-light.png)
+![OKSnap: režimy zachycení, přiblížení, tmavý motiv a nástroje](docs/screenshots/demo.gif)
 
 ## Proč OKSnap
 
