@@ -110,7 +110,7 @@ Click **More info** and then **Run anyway**.
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath&nbsp;Foundation](https://signpath.org/).
 
 Release binaries are built from this repository by [GitHub Actions](.github/workflows/build.yml) on GitHub-hosted runners and signed only after manual approval of each release.
 

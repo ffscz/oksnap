@@ -50,7 +50,7 @@ Měřeno na stejném počítači v&nbsp;klidu po spuštění:
 OKSnap nikdy nekomunikuje po síti: žádná telemetrie, statistiky ani kontrola aktualizací.
 Zapisuje jen soubory, které uložíte, a&nbsp;soubor nastavení `%APPDATA%\OKSnap\oksnap.ini`.
 Pro přenosné použití ho zkopírujte vedle exe.
-Program nepředává žádné informace jiným systémům v&nbsp;síti, pokud o&nbsp;to výslovně nepožádá uživatel nebo ten, kdo ho instaluje či provozuje.
+Program nepředává žádné informace jiným systémům v&nbsp;síti, pokud o&nbsp;to výslovně nepožádá uživatel nebo ten, kdo ho instaluje či&nbsp;provozuje.
 
 ## První spuštění
 
@@ -59,7 +59,7 @@ Klikněte na **Další informace** a&nbsp;pak na **Přesto spustit**.
 
 ## Zásady podepisování kódu (Code signing policy)
 
-Bezplatné podepisování kódu poskytuje [SignPath.io](https://about.signpath.io/), certifikát vydává [SignPath Foundation](https://signpath.org/).
+Bezplatné podepisování kódu poskytuje [SignPath.io](https://about.signpath.io/), certifikát vydává [SignPath&nbsp;Foundation](https://signpath.org/).
 
 Vydávané soubory sestavuje z&nbsp;tohoto repozitáře [GitHub Actions](.github/workflows/build.yml) na serverech GitHubu a&nbsp;podepisují se až po ručním schválení každého vydání.
 
