@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: ffscz.OKSnap
+PackageVersion: 0.1.1
+MinimumOSVersion: 10.0.15063.0
+InstallerType: portable
+Commands:
+- oksnap
+ReleaseDate: 2026-11-29
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/ffscz/oksnap/releases/download/v0.1.1/OKSnap.exe
+  InstallerSha256: 1C2E6B7D4B5886690C1521EB5B5AC0072E4B606C8F12280AE6A9DD53B01A5EE1
+ManifestType: installer
+ManifestVersion: 1.28.0
