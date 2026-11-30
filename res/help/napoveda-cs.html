@@ -246,7 +246,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 <p>Nastavení otevřete klávesou <kbd>Ctrl+G</kbd>&#8288;, z&nbsp;nabídky dalších voleb na hlavní liště nebo z&nbsp;nabídky ikony v&nbsp;oznamovací oblasti. Změny potvrdíte tlačítkem OK nebo Použít, Zrušit je&nbsp;zahodí.</p>
 <dl>
 <dt>Obecné</dt>
-<dd>Jazyk (podle Windows, čeština, angličtina; změna se projeví po restartu aplikace), Spouštět s&nbsp;Windows, Spustit minimalizovaně (jen ikona v&nbsp;oznamovací oblasti), Vždy zobrazit ikonu v&nbsp;oznamovací oblasti, Minimalizovat do oznamovací oblasti, Zavřít křížkem do oznamovací oblasti (jinak křížek aplikaci ukončí), Potvrdit přepsání souboru a&nbsp;Počet kroků Zpět (5, 10, 20,&nbsp;50&nbsp;nebo&nbsp;100).</dd>
+<dd>Jazyk (podle Windows, čeština, angličtina; změna se projeví po restartu aplikace), Spouštět s&nbsp;Windows, Spustit minimalizovaně (jen ikona v&nbsp;oznamovací oblasti), Vždy zobrazit ikonu v&nbsp;oznamovací oblasti, Minimalizovat do oznamovací oblasti, Zavřít křížkem do oznamovací oblasti (jinak křížek aplikaci ukončí), Upozorňovat na nové verze (jednou týdně dotaz na GitHub, viz Soukromí), Potvrdit přepsání souboru a&nbsp;Počet kroků Zpět (5, 10, 20,&nbsp;50&nbsp;nebo&nbsp;100).</dd>
 <dt>Zachycení</dt>
 <dd>Skrýt OKSnap před zachycením, Obnovit OKSnap po zachycení, Prodleva před zachycením (0&nbsp;až&nbsp;2000&nbsp;ms, na pomalejších počítačích nastavte víc), Automaticky kopírovat do schránky, Lupa u&nbsp;kurzoru při výběru a&nbsp;Ukázat polohu kurzoru v&nbsp;náhledu&nbsp;snímku.</dd>
 <dt>Ukládání&nbsp;a&nbsp;tisk</dt>
@@ -359,7 +359,9 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 </ul>
 <h3>Soukromí</h3>
 <ul>
-<li>OKSnap nikdy nekomunikuje po síti: žádná telemetrie, statistiky ani kontrola&nbsp;aktualizací.</li>
+<li>OKSnap neposílá žádnou telemetrii ani&nbsp;statistiky.</li>
+<li>Jediný přístup k&nbsp;síti je volitelná kontrola nových verzí. Do zapnutí je vypnutá: OKSnap se na ni jednou zeptá a&nbsp;změnit to jde v&nbsp;<span class="ui">Nastavení, Obecné, Upozorňovat na nové verze</span>. Když je zapnutá, OKSnap jednou týdně stáhne z&nbsp;GitHubu malý podepsaný soubor <code>OKSnap.update</code>, ověří jeho podpis a&nbsp;upozorní, když vyjde novější verze. GitHub vidí vaši IP adresu a&nbsp;čas, nic dalšího se neodesílá. Novou verzi OKSnap sám nikdy nestahuje ani&nbsp;neinstaluje.</li>
+<li>Tlačítko <span class="ui">Zkontrolovat</span> v&nbsp;okně O&nbsp;aplikaci zkontroluje jednou, i&nbsp;když je týdenní kontrola&nbsp;vypnutá.</li>
 <li>Snímky zkopírované do schránky se neukládají do historie schránky (<kbd>Win+V</kbd>) a&nbsp;neposílají se do cloudové schránky na&nbsp;další&nbsp;zařízení.</li>
 <li>Na disk se zapisuje jen to, co uložíte, a&nbsp;soubor&nbsp;nastavení.</li>
 </ul>
@@ -371,6 +373,8 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 <dd>Nejspíš ho zablokoval Řízený přístup ke složkám v&nbsp;programu Zabezpečení Windows. OKSnap v&nbsp;tom případě ukáže chybu. Buď zvolte v&nbsp;Nastavení jinou složku, nebo aplikaci povolte: <span class="ui">Zabezpečení Windows, Ochrana před viry a&nbsp;hrozbami, Ochrana před ransomwarem, Povolit aplikaci přes Řízený přístup ke&nbsp;složkám</span>.</dd>
 <dt>Klávesová zkratka&nbsp;nefunguje.</dt>
 <dd>Zkratku už používá jiný program. OKSnap na to upozorní po spuštění. V&nbsp;Nastavení na kartě <span class="ui">Klávesové zkratky</span> nastavte jinou, nebo zkratku uvolněte v&nbsp;druhém&nbsp;programu.</dd>
+<dt>Jak OKSnap&nbsp;aktualizovat?</dt>
+<dd>Zavřete OKSnap, stáhněte ze stránky vydání nový <code>OKSnap.exe</code> a&nbsp;nahraďte jím starý. Instalaci přes winget aktualizuje příkaz <code>winget upgrade ffscz.OKSnap</code>; do wingetu se nová verze dostane několik dní po vydání. Jak stažený soubor ověřit stávajícím OKSnap, popisuje SECURITY.md na&nbsp;GitHubu.</dd>
 <dt>Jak mít nastavení na USB&nbsp;disku?</dt>
 <dd>Zkopírujte <code class="path">%APPDATA%\OKSnap\oksnap.ini</code> do složky s&nbsp;programem. Když tam soubor leží a&nbsp;do složky jde zapisovat, aplikace používá&nbsp;ten.</dd>
 <dt>Jak aplikaci&nbsp;odinstalovat?</dt>

@@ -34,7 +34,7 @@ enum : UINT {
     ID_STARTUP = 100, ID_STARTHIDDEN, ID_TRAYALWAYS, ID_MINTRAY, ID_CLOSETRAY, ID_CONFIRMOW, ID_UNDO,
     ID_HIDEBEFORE, ID_RESTORE, ID_DELAY, ID_AUTOCOPY, ID_SELLOUPE, ID_MARKCURSOR,
     ID_AUTOSAVE, ID_BROWSE, ID_ASKNAME, ID_NUMBERED, ID_DATESUF, ID_FORMAT, ID_DEPTH, ID_TRANSP, ID_AUTOPRINT,
-    ID_SIZE_ADD, ID_SIZE_RESET, ID_WARNHK, ID_LANG, ID_THEME, ID_CANVAS, ID_CANVAS_PICK, ID_SOUNDS,
+    ID_SIZE_ADD, ID_SIZE_RESET, ID_WARNHK, ID_LANG, ID_THEME, ID_CANVAS, ID_CANVAS_PICK, ID_SOUNDS, ID_UPDATES,
     ID_SIZE_UP = 300, ID_SIZE_DEL = 400,   // + index
     ID_HK_CHANGE = 500, ID_HK_TOGGLE = 520,
     ID_SND_MODE = 600, ID_SND_PLAY = 620,
@@ -503,6 +503,8 @@ void BuildGeneral() {
     Toggle(ID_MINTRAY, d.minToTray);
     CardRow(T(L"Zavřít křížkem do oznamovací oblasti"), T(L"Jinak křížek aplikaci ukončí"));
     Toggle(ID_CLOSETRAY, d.closeToTray);
+    CardRow(T(L"Upozorňovat na nové verze"), T(L"Jednou týdně dotaz na GitHub, nic dalšího se\u00A0neodesílá"));
+    Toggle(ID_UPDATES, d.updateCheck);
     CardRow(T(L"Potvrdit přepsání souboru"), T(L"Když soubor s daným názvem už existuje"));
     Toggle(ID_CONFIRMOW, d.confirmOverwrite);
     CardRow(T(L"Počet kroků Zpět"), L"");
@@ -992,6 +994,11 @@ bool Apply() {
     n.fixedW = g_cfg.fixedW;
     n.fixedH = g_cfg.fixedH;
     n.firstRunDone = g_cfg.firstRunDone;
+    // Kontrola nové verze běží na pozadí a mezitím mohla tyto hodnoty změnit.
+    n.updateAsked = g_cfg.updateAsked || n.updateCheck != g_cfg.updateCheck;
+    n.updateLastCheck = g_cfg.updateLastCheck;
+    n.updateLatest = g_cfg.updateLatest;
+    n.updateNotified = g_cfg.updateNotified;
     bool langChanged = n.langMode != g_cfg.langMode;
     g_cfg = n;
     ConfigSave();
@@ -1028,6 +1035,7 @@ void OnCmd(UINT id) {
     case ID_TRAYALWAYS: d.trayAlways = !d.trayAlways; break;
     case ID_MINTRAY: d.minToTray = !d.minToTray; break;
     case ID_CLOSETRAY: d.closeToTray = !d.closeToTray; break;
+    case ID_UPDATES: d.updateCheck = !d.updateCheck; break;
     case ID_CONFIRMOW: d.confirmOverwrite = !d.confirmOverwrite; break;
     case ID_UNDO: {
         std::vector<int> v = { 5, 10, 20, 50, 100 };

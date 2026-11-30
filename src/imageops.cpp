@@ -2,6 +2,7 @@
 #include "imageops.h"
 #include "i18n.h"
 #include "ui.h"
+#include "update.h"
 #include <objbase.h>
 #include <objidl.h>
 #include <commdlg.h>
@@ -963,6 +964,8 @@ protected:
     virtual bool OnOk() { return true; }
     virtual bool OnMouse(UINT, int, int) { return false; }
     virtual bool OnSetCursor(int, int) { return false; }
+    // Vlastní zprávy WM_APP a vyšší (např. výsledek kontroly nové verze); true = zpracováno.
+    virtual bool OnAppMessage(UINT, WPARAM, LPARAM) { return false; }
 
 private:
     HBRUSH brField_ = nullptr, brOff_ = nullptr;
@@ -1153,6 +1156,7 @@ private:
     }
 
     LRESULT Handle(UINT m, WPARAM wp, LPARAM lp) {
+        if (m >= WM_APP && m <= 0xBFFF && OnAppMessage(m, wp, lp)) return 0;
         switch (m) {
         case WM_CREATE:
             dpi_ = (int)GetDpiForWindow(hwnd_);
@@ -1976,7 +1980,8 @@ bool PrintShot(HWND owner, const Shot& s, bool showDialog) {
 // ---------------------------------------------------------------- O aplikaci
 
 namespace {
-constexpr UINT kAboutCopy = 3001, kAboutHelp = 3002, kAboutFolder = 3003;
+constexpr UINT kAboutCopy = 3001, kAboutHelp = 3002, kAboutFolder = 3003, kAboutUpdate = 3004;
+constexpr size_t kAboutUpdRow = 3;   // řádek Aktualizace v kartě
 
 std::wstring RegStr(const wchar_t* name) {
     wchar_t buf[256]{};
@@ -2032,6 +2037,18 @@ private:
     HICON logo_ = nullptr;
     int logoPx_ = 0;
     bool copied_ = false;
+    UpdResult upd_;
+
+    std::wstring UpdText() const {
+        switch (upd_.state) {
+        case UpdState::Checking: return T(L"Kontroluji…");
+        case UpdState::UpToDate: return T(L"Máte nejnovější verzi");
+        case UpdState::Available: return FormatW(T(L"K dispozici je verze %s"), upd_.version.c_str());
+        case UpdState::NetFailed: return T(L"Kontrolu se nepodařilo dokončit");
+        case UpdState::Invalid: return T(L"Vydání se nepodařilo ověřit");
+        default: return g_cfg.updateCheck ? T(L"Kontroluje se jednou týdně") : T(L"Automatická kontrola je vypnutá");
+        }
+    }
 
     static const wchar_t* Desc() {
         return T(L"Snímky obrazovky, pravítko, lupa, kapátko barev a informace o okně v jednom malém programu.");
@@ -2039,12 +2056,16 @@ private:
 
     void CreateControls() override {
         path_ = ConfigPath();
+        upd_ = UpdateSubscribe(hwnd_);   // běžící kontrola (automatická nebo z dřívějšího okna) pošle výsledek i sem
+        if ((upd_.state == UpdState::None || upd_.state == UpdState::UpToDate) && UpdateIsNewer(g_cfg.updateLatest))
+            upd_ = UpdResult{ UpdState::Available, g_cfg.updateLatest };   // z dřívější kontroly
         rows_ = { { T(L"Sestaveno"), BuildDate() },
                   { T(L"Systém"), WindowsText() },
                   { T(L"Jazyk"), LangGet() == Lang::En ? L"English" : L"Čeština" },
+                  { T(L"Aktualizace"), L"" },
                   { T(L"Soubor nastavení"), path_ } };
         // Výška okna podle skutečného zalomení popisu (jazyk, DPI).
-        int need = S(92) + TextHeight(Desc(), 14, S(472)) + S(16 + 4 * 40 + 2 + 16 + 36 + 20 + kFooterH);
+        int need = S(92) + TextHeight(Desc(), 14, S(472)) + S(16 + 5 * 40 + 2 + 16 + 36 + 20 + kFooterH);
         RECT cr;
         GetClientRect(hwnd_, &cr);
         if (cr.bottom != need) {
@@ -2075,11 +2096,30 @@ private:
         AddLabel({ pad, y, W - pad, y + dh }, Desc(), 14, false, FW_NORMAL, DT_LEFT | DT_TOP | DT_WORDBREAK | DT_NOPREFIX);
         y += dh + S(16);
 
-        card_ = { pad, y, W - pad, y + 4 * S(40) + S(2) };
+        card_ = { pad, y, W - pad, y + (int)rows_.size() * S(40) + S(2) };
         const int kx = pad + S(16), vx = kx + S(128) + S(12), vr = W - pad - S(16);
+        rows_[kAboutUpdRow].value = UpdText();
         for (size_t i = 0; i < rows_.size(); ++i) {
             int ry = card_.top + S(1) + (int)i * S(40);
             AddLabel({ kx, ry, vx - S(12), ry + S(40) }, rows_[i].key, 13, true);
+            if (i == kAboutUpdRow) {
+                // Ruční kontrola funguje i při vypnuté automatické (je to výslovný požadavek uživatele).
+                int right = vr + S(6);
+                if (upd_.state != UpdState::Checking) {
+                    const std::wstring cap = upd_.state == UpdState::Available ? T(L"Stránka vydání") : T(L"Zkontrolovat");
+                    HDC dc = GetDC(hwnd_);
+                    int bw = MeasureText(dc, UiFont(14, FW_NORMAL, dpi_), cap).cx + S(24);
+                    ReleaseDC(hwnd_, dc);
+                    int cy = ry + S(20);
+                    RECT br{ vr + S(6) - bw, cy - S(14), vr + S(6), cy + S(14) };
+                    AddFramed(kAboutUpdate, br, cap, false, 0,
+                              upd_.state == UpdState::Available ? T(L"Otevře stránku vydání na GitHubu")
+                                                                : T(L"Zeptá se GitHubu na novou verzi a ověří její podpis"));
+                    right = br.left - S(8);
+                }
+                AddLabel({ vx, ry, right, ry + S(40) }, rows_[i].value, 13);
+                continue;
+            }
             if (i + 1 < rows_.size()) {
                 AddLabel({ vx, ry, vr, ry + S(40) }, rows_[i].value, 13);
                 continue;
@@ -2128,7 +2168,7 @@ private:
         FillRound(dc, card_, (float)S(6), P.surface);
         StrokeRound(dc, card_, (float)S(6), P.line, (float)S(1));
         COLORREF sep = Blend(P.surface, P.line, 0.6);
-        for (int i = 1; i < 4; ++i) {
+        for (int i = 1; i < (int)rows_.size(); ++i) {
             int ry = card_.top + S(1) + i * S(40);
             RECT l{ card_.left + S(1), ry, card_.right - S(1), ry + std::max(1, S(1)) };
             FillRect2(dc, l, sep);
@@ -2136,6 +2176,13 @@ private:
         if (logo_) DrawIconEx(dc, logoRc_.left, logoRc_.top, logo_, logoPx_, logoPx_, 0, nullptr, DI_NORMAL);
         DrawTextIn(dc, UiFont(12, FW_NORMAL, dpi_, true), P.text, path_, pathRc_,
                    DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_PATH_ELLIPSIS | DT_NOPREFIX);
+    }
+
+    bool OnAppMessage(UINT m, WPARAM, LPARAM) override {
+        if (m != WM_APP_UPDATE) return false;
+        upd_ = UpdateApplyResult();
+        Relayout();
+        return true;
     }
 
     std::wstring InfoText() const {
@@ -2149,6 +2196,14 @@ private:
             copied_ = AppCopyText(hwnd_, InfoText());
             if (!copied_) MessageBeep(MB_ICONWARNING);
             Relayout();
+        } else if (id == kAboutUpdate) {
+            if (upd_.state == UpdState::Available) {
+                UpdateOpenRelease(hwnd_, upd_.version);
+            } else {
+                upd_ = UpdResult{ UpdState::Checking, L"" };
+                UpdateCheckAsync(hwnd_, owner_);
+                Relayout();
+            }
         } else if (id == kAboutHelp) {
             AppShowHelp();
         } else if (id == kAboutFolder) {

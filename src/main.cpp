@@ -6,6 +6,7 @@
 #include "settings.h"
 #include "sounds.h"
 #include "imageops.h"
+#include "update.h"
 #include <shellapi.h>
 #include <shlobj.h>
 #include <shlwapi.h>
@@ -21,8 +22,10 @@ constexpr UINT WM_APP_TRAY = WM_APP + 1;
 constexpr UINT WM_APP_SHOW = WM_APP + 2;
 constexpr UINT WM_APP_CAPTURE = WM_APP + 3;
 constexpr UINT WM_APP_FITRAIL = WM_APP + 4;   // okno je nižší, než panel režimu potřebuje
+constexpr UINT WM_APP_ASKUPD = WM_APP + 5;    // zeptat se na upozorňování na nové verze
 constexpr UINT kTrayId = 1;
 constexpr UINT kTimerDelay = 1;
+constexpr UINT kTimerUpdate = 2;   // kontrola nové verze: první za 30 s, pak jednou za hodinu (UpdateDue)
 constexpr wchar_t kMainClass[] = L"OKSnapMain";
 constexpr wchar_t kCanvasClass[] = L"OKSnapCanvas";
 
@@ -56,6 +59,7 @@ int g_minClientH = 0;   // nejmenší výška klientské oblasti, aby se panel v
 UINT g_taskbarCreated = 0;
 bool g_busy = false, g_renderOnly = false, g_syncingEdits = false;
 bool g_hkOk[kModeCount] = {};
+bool g_updPending = false;   // nová verze čeká na oznámení (právě běží zachycení nebo dialog)
 Widgets g_w;        // lišta, panel, stavový řádek
 Widgets g_cw;       // plovoucí lišta úprav na plátně
 HBRUSH g_fieldBrush = nullptr;
@@ -153,6 +157,9 @@ bool Blocked() {
     return true;
 }
 
+// Totéž bez pípnutí a přepnutí okna, pro věci na pozadí (oznámení nové verze).
+bool IsBusy() { return g_busy || !IsWindowEnabled(g_main); }
+
 // Uloží stav pro Zpět; vrací true, když se uložil (na konec g_undo).
 bool PushUndo() {
     if (g_shot.empty() || g_cfg.undoDepth <= 0) return false;
@@ -241,6 +248,18 @@ void TrayTip(const std::wstring& tip) {
     nid.uID = kTrayId;
     nid.uFlags = NIF_TIP | NIF_SHOWTIP;
     wcsncpy_s(nid.szTip, tip.c_str(), _TRUNCATE);
+    Shell_NotifyIconW(NIM_MODIFY, &nid);
+}
+
+// Bublina u ikony (oznámení nové verze). Klik na ni přijde jako NIN_BALLOONUSERCLICK.
+void TrayBalloon(const std::wstring& title, const std::wstring& text) {
+    NOTIFYICONDATAW nid{ sizeof nid };
+    nid.hWnd = g_main;
+    nid.uID = kTrayId;
+    nid.uFlags = NIF_INFO;
+    nid.dwInfoFlags = NIIF_USER;
+    wcsncpy_s(nid.szInfoTitle, title.c_str(), _TRUNCATE);
+    wcsncpy_s(nid.szInfo, text.c_str(), _TRUNCATE);
     Shell_NotifyIconW(NIM_MODIFY, &nid);
 }
 
@@ -360,7 +379,7 @@ bool ChooseSaveDir(const wchar_t* intro) {
 void FirstRun() {
     TASKDIALOG_BUTTON buttons[] = {
         { 1001, T(L"Vybrat složku pro automatické ukládání\nKaždý snímek se uloží sám, bez ptaní.") },
-        { 1002, T(L"Neukládat automaticky\nSnímek zůstane v okně a ve schránce, uložíte ho přes Ctrl+S.") },
+        { 1002, T(L"Neukládat automaticky\nSnímek zůstane v okně a ve schránce, uložíte ho přes\u00A0Ctrl+S.") },
     };
     TASKDIALOGCONFIG tc{ sizeof tc };
     tc.hwndParent = g_main;
@@ -369,19 +388,101 @@ void FirstRun() {
     tc.pszWindowTitle = APP_NAME;
     tc.pszMainIcon = MAKEINTRESOURCEW(1);
     tc.pszMainInstruction = T(L"Kam ukládat snímky?");
-    tc.pszContent = T(L"Změnit to jde kdykoli přepínačem Automatické ukládání nebo v Nastavení.");
+    tc.pszContent = T(L"Změnit to jde kdykoli přepínačem Automatické ukládání nebo v\u00A0Nastavení.");
     tc.cButtons = _countof(buttons);
     tc.pButtons = buttons;
     tc.nDefaultButton = 1002;
+    // Upozorňování na nové verze: výchozí nezaškrtnuto, bez souhlasu se nic po síti neposílá.
+    tc.pszVerificationText = T(L"Upozorňovat na nové verze (jednou týdně dotaz na GitHub, nic dalšího se\u00A0neodesílá)");
     int pressed = 1002;
-    TaskDialogIndirect(&tc, &pressed, nullptr, nullptr);
+    BOOL updates = FALSE;
+    TaskDialogIndirect(&tc, &pressed, nullptr, &updates);
     g_cfg.autoSave = pressed == 1001 && ChooseSaveDir(nullptr);
     g_cfg.firstRunDone = true;
+    g_cfg.updateCheck = updates != FALSE;
+    g_cfg.updateAsked = true;
+    if (g_cfg.updateCheck) SetTimer(g_main, kTimerUpdate, 30 * 1000, nullptr);
     ConfigSave();
     SetStatus(g_cfg.autoSave ? T(L"Snímky se budou ukládat do ") + g_cfg.saveDir
                              : T(L"Snímky zůstanou v okně a ve schránce. Uložíte je přes Ctrl+S."));
     Layout();
     InvalidateAll();
+}
+
+// --- Nové verze --------------------------------------------------------------------
+
+// Jednorázová otázka pro ty, kdo přešli ze starší verze (první spuštění se ptá zaškrtávátkem).
+void AskUpdates() {
+    if (g_cfg.updateAsked || IsBusy()) return;
+    TASKDIALOG_BUTTON buttons[] = {
+        { 1001, T(L"Ano, upozorňovat\nJednou týdně se OKSnap zeptá GitHubu a\u00A0ověří podpis\u00A0vydání.") },
+        { 1002, T(L"Ne\nOKSnap nebude komunikovat po síti. Ručně to jde v\u00A0okně O\u00A0aplikaci.") },
+    };
+    TASKDIALOGCONFIG tc{ sizeof tc };
+    tc.hwndParent = g_main;
+    tc.hInstance = g_inst;
+    tc.dwFlags = TDF_USE_COMMAND_LINKS | TDF_POSITION_RELATIVE_TO_WINDOW;
+    tc.pszWindowTitle = APP_NAME;
+    tc.pszMainIcon = MAKEINTRESOURCEW(1);
+    tc.pszMainInstruction = T(L"Upozorňovat na nové verze OKSnap?");
+    tc.pszContent = T(L"Nic dalšího se neodesílá a\u00A0nic se samo neinstaluje. Změnit to jde kdykoli v\u00A0Nastavení.");
+    tc.cButtons = _countof(buttons);
+    tc.pButtons = buttons;
+    tc.nDefaultButton = 1002;
+    int pressed = 1002;
+    if (FAILED(TaskDialogIndirect(&tc, &pressed, nullptr, nullptr))) return;
+    g_cfg.updateAsked = true;
+    g_cfg.updateCheck = pressed == 1001;
+    ConfigSave();
+    if (g_cfg.updateCheck) SetTimer(g_main, kTimerUpdate, 30 * 1000, nullptr);
+}
+
+// Oznámí novou verzi bublinou u ikony a ve stavovém řádku, každou verzi jen jednou.
+// Za oznámenou se verze bere jen tehdy, když ji uživatel mohl vidět: bublina u ikony (a systém
+// oznámení přijímá), nebo stavový řádek okna, které je v popředí. Jinak se zkouší znovu za minutu,
+// stejně jako během zachycení nebo dialogu (bublina nemá být na snímku).
+void TryNotifyUpdate() {
+    if (!g_updPending) return;
+    const std::wstring v = g_cfg.updateLatest;
+    if (!g_cfg.updateCheck || v.empty() || !UpdateIsNewer(v) || v == g_cfg.updateNotified) {
+        g_updPending = false;
+        return;
+    }
+    QUERY_USER_NOTIFICATION_STATE qs = QUNS_ACCEPTS_NOTIFICATIONS;
+    if (FAILED(SHQueryUserNotificationState(&qs))) qs = QUNS_ACCEPTS_NOTIFICATIONS;
+    const bool trayIcon = g_cfg.trayAlways || !IsWindowVisible(g_main);   // skryté okno = ikona v oznamovací oblasti
+    const bool balloon = trayIcon && qs == QUNS_ACCEPTS_NOTIFICATIONS;
+    const bool inFront = IsWindowVisible(g_main) && !IsIconic(g_main) && GetForegroundWindow() == g_main;
+    if (IsBusy() || (!balloon && !inFront)) {
+        SetTimer(g_main, kTimerUpdate, 60 * 1000, nullptr);
+        return;
+    }
+    g_updPending = false;
+    std::wstring exe = ModulePath();
+    CharLowerBuffW(exe.data(), (DWORD)exe.size());
+    const bool winget = exe.find(L"\\winget\\") != std::wstring::npos;
+    if (balloon)
+        TrayBalloon(FormatW(T(L"Je k dispozici OKSnap %s"), v.c_str()),
+                    winget ? T(L"Klikněte pro stránku vydání. Aktualizujete příkazem winget upgrade ffscz.OKSnap.")
+                           : T(L"Klikněte pro stránku vydání na GitHubu."));
+    SetStatus(FormatW(T(L"Je k dispozici OKSnap %s. Stránku vydání najdete v okně O aplikaci."), v.c_str()));
+    g_cfg.updateNotified = v;
+    ConfigSave();
+}
+
+void OnUpdateResult() {
+    UpdResult r = UpdateApplyResult();
+    // Ruční kontrola při vypnuté automatické se ukáže jen v okně O aplikaci.
+    if (g_cfg.updateCheck && r.state == UpdState::Available && r.version != g_cfg.updateNotified) {
+        g_updPending = true;
+        TryNotifyUpdate();
+    }
+}
+
+void UpdateTick() {
+    TryNotifyUpdate();
+    if (UpdateDue()) UpdateCheckAsync(g_main);
+    SetTimer(g_main, kTimerUpdate, g_updPending ? 60 * 1000 : 3600 * 1000, nullptr);
 }
 
 void AfterNewImage(bool autoActions) {
@@ -1347,6 +1448,7 @@ void OnSettingsApplied() {
     RegisterHotkeys();
     SyncTrayIcon();
     ApplyTheme();
+    if (g_cfg.updateCheck && UpdateDue()) SetTimer(g_main, kTimerUpdate, 30 * 1000, nullptr);
 }
 
 HMENU ViewMenu() {
@@ -1483,6 +1585,7 @@ void ShowMain() {
     else if (!IsWindowVisible(g_main) && g_cfg.winMax && !IsZoomed(g_main)) cmd = SW_SHOWMAXIMIZED;   // start skrytě
     ShowWindow(g_main, cmd);
     SetForegroundWindow(g_main);
+    if (g_cfg.firstRunDone && !g_cfg.updateAsked) PostMessageW(g_main, WM_APP_ASKUPD, 0, 0);
 }
 
 void SelectMode(int i) {
@@ -2024,6 +2127,13 @@ LRESULT MainProcImpl(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         return 0;
     case WM_TIMER:
         if (wp == kTimerDelay) OnDelayTimer();
+        else if (wp == kTimerUpdate) UpdateTick();
+        return 0;
+    case WM_APP_UPDATE:
+        OnUpdateResult();
+        return 0;
+    case WM_APP_ASKUPD:
+        AskUpdates();
         return 0;
     case WM_APP_CAPTURE:
         if (wp < (WPARAM)kModeCount) DoCapture((Mode)wp);
@@ -2053,6 +2163,9 @@ LRESULT MainProcImpl(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         case NIN_KEYSELECT:
             if (!IsWindowEnabled(h)) { Blocked(); break; }
             ShowMain();
+            break;
+        case NIN_BALLOONUSERCLICK:   // bublinu ukazuje jen oznámení nové verze
+            if (!g_cfg.updateLatest.empty()) UpdateOpenRelease(h, g_cfg.updateLatest);
             break;
         }
         return 0;
@@ -2091,6 +2204,7 @@ LRESULT MainProcImpl(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         return 0;
     case WM_DESTROY:
         KillTimer(h, kTimerDelay);
+        KillTimer(h, kTimerUpdate);
         for (int i = 0; i < kModeCount + kToolCount; ++i) UnregisterHotKey(h, 1 + i);
         if (!g_renderOnly) {
             TrayRemove();
@@ -2198,11 +2312,20 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
 #ifdef OKSNAP_TESTHOOKS
     std::wstring renderImage;
     int renderZoom = 0;
+    bool updateNow = false;
 #endif
     for (int i = 1; i < argc; ++i) {
         if (!lstrcmpiW(argv[i], L"--hidden")) startHidden = true;
         else if (!lstrcmpiW(argv[i], L"--lang") && i + 1 < argc) { ++i; LangSet(!lstrcmpiW(argv[i], L"en") ? Lang::En : Lang::Cs); }
         else if (!lstrcmpiW(argv[i], L"--restart")) restarted = true;
+        else if (!lstrcmpiW(argv[i], L"--verify-update") && i + 1 < argc) {
+            // Ověření staženého vydání (podpis OKSnap.update a hash OKSnap.exe), bez okna a bez sítě.
+            int rc = UpdateVerifyCli(argv[i + 1]);
+            LocalFree(argv);
+            ImageDone();
+            CoUninitialize();
+            return rc;
+        }
 #ifdef OKSNAP_TESTHOOKS
         // Testovací přepínače: ve vydané verzi nejsou, aplikace tam běží vždy jen jednou.
         else if (!lstrcmpiW(argv[i], L"--capture")) {
@@ -2213,6 +2336,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
             return rc;
         }
         else if (!lstrcmpiW(argv[i], L"--render") && i + 1 < argc) renderOut = argv[++i];
+        else if (!lstrcmpiW(argv[i], L"--update-now")) updateNow = true;   // kontrola hned, i když je vypnutá
         else if (!lstrcmpiW(argv[i], L"--dark")) g_cfg.themeMode = 2;
         else if (!lstrcmpiW(argv[i], L"--light")) g_cfg.themeMode = 1;
         else if (!lstrcmpiW(argv[i], L"--mode") && i + 1 < argc) g_cfg.railMode = (Mode)std::clamp(_wtoi(argv[++i]), 0, kModeCount - 1);
@@ -2334,7 +2458,13 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     if (!g_cfg.firstRunDone) {
         if (startHidden) ShowWindow(h, SW_SHOW);
         FirstRun();
+    } else if (!g_cfg.updateAsked && !startHidden) {
+        PostMessageW(h, WM_APP_ASKUPD, 0, 0);   // přechod ze starší verze; při skrytém startu až po zobrazení okna
     }
+    SetTimer(h, kTimerUpdate, 30 * 1000, nullptr);
+#ifdef OKSNAP_TESTHOOKS
+    if (updateNow) UpdateCheckAsync(h);
+#endif
 
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {

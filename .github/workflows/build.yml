@@ -17,7 +17,7 @@ jobs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
       version: ${{ steps.check.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
       - name: Build
         shell: cmd
@@ -35,10 +35,20 @@ jobs:
             throw "Tag $env:GITHUB_REF_NAME does not match product version $($exe.VersionInfo.ProductVersion)"
           }
           "version=$($exe.VersionInfo.ProductVersion)" >> $env:GITHUB_OUTPUT
+          # A release build must not contain the test update key or test hooks (build.cmd test).
+          $hex = [Convert]::ToHexString([IO.File]::ReadAllBytes($exe.FullName))
+          $inc = Get-Content src\update_key.inc -Raw
+          $test = [regex]::Match($inc, '(?s)#ifdef OKSNAP_TESTHOOKS\s*\{ 1, \{([^}]*)\}').Groups[1].Value
+          $testHex = (($test -split ',') | ForEach-Object { $_.Trim() -replace '^0x', '' }) -join ''
+          if ($testHex.Length -ne 128) { throw 'Cannot read the test key from src/update_key.inc' }
+          if ($hex.Contains($testHex.ToUpperInvariant())) { throw 'OKSnap.exe contains the test update key' }
+          foreach ($hook in '--update-now', '--render') {
+            if ($hex.Contains([Convert]::ToHexString([Text.Encoding]::Unicode.GetBytes($hook)))) { throw "OKSnap.exe contains the test switch $hook" }
+          }
 
       - name: Upload the unsigned executable
         id: upload
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
           name: OKSnap-unsigned
           path: build/OKSnap.exe
@@ -56,7 +66,7 @@ jobs:
       contents: read
     steps:
       - name: Submit the signing request
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b  # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -70,7 +80,7 @@ jobs:
           wait-for-completion-timeout-in-seconds: 21000
           output-artifact-directory: signed
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
           name: OKSnap-signed
           path: signed/OKSnap.exe
@@ -82,10 +92,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write       # build provenance attestation, checked by tools/sign-update.ps1
+      attestations: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:
           name: ${{ needs.sign.result == 'success' && 'OKSnap-signed' || 'OKSnap-unsigned' }}
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4
+        with:
+          subject-path: OKSnap.exe
 
       - name: Create a draft release
         env:

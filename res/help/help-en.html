@@ -246,7 +246,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 <p>Open Settings with <kbd>Ctrl+G</kbd>&#8288;, from the Settings and more menu on the toolbar or from the menu of the notification area icon. Confirm changes with OK or Apply, Cancel discards&nbsp;them.</p>
 <dl>
 <dt>General</dt>
-<dd>Language (as in Windows, Czech, English; the change takes effect after the app restarts), Start with Windows, Start minimized (only the icon in the notification area), Always show the icon in the notification area, Minimize to the notification area, Close to the notification area (otherwise the close button exits the app), Confirm overwriting a&nbsp;file and Number of undo steps (5, 10, 20,&nbsp;50&nbsp;or&nbsp;100).</dd>
+<dd>Language (as in Windows, Czech, English; the change takes effect after the app restarts), Start with Windows, Start minimized (only the icon in the notification area), Always show the icon in the notification area, Minimize to the notification area, Close to the notification area (otherwise the close button exits the app), Notify about new versions (a&nbsp;weekly request to GitHub, see Privacy), Confirm overwriting a&nbsp;file and Number of undo steps (5, 10, 20,&nbsp;50&nbsp;or&nbsp;100).</dd>
 <dt>Capture</dt>
 <dd>Hide OKSnap before capturing, Restore OKSnap after capturing, Delay before capture (0&nbsp;to&nbsp;2000&nbsp;ms, use more on slower computers), Copy to clipboard automatically, Loupe next to the cursor while selecting and Show the cursor position in the image&nbsp;preview.</dd>
 <dt>Saving and&nbsp;printing</dt>
@@ -359,7 +359,9 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 </ul>
 <h3>Privacy</h3>
 <ul>
-<li>OKSnap never talks to the network: no telemetry, no statistics, no update&nbsp;checks.</li>
+<li>OKSnap sends no telemetry and no&nbsp;statistics.</li>
+<li>The only network access is the optional check for new versions. It stays off until you turn it on: OKSnap asks once, and you can change it in <span class="ui">Settings, General, Notify about new versions</span>. When it is on, OKSnap downloads the small signed file <code>OKSnap.update</code> from GitHub once a&nbsp;week, verifies its signature and tells you when a&nbsp;newer version is out. GitHub sees your IP address and the time, nothing else is sent. OKSnap never downloads or installs a&nbsp;new version by&nbsp;itself.</li>
+<li><span class="ui">Check now</span> in the About window checks once, even when the weekly check is&nbsp;off.</li>
 <li>Captures copied to the clipboard are kept out of the clipboard history (<kbd>Win+V</kbd>) and are not sent to the cloud clipboard on your other&nbsp;devices.</li>
 <li>Only the files you save and the settings file are written to&nbsp;disk.</li>
 </ul>
@@ -371,6 +373,8 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 <dd>Most likely Controlled folder access in Windows Security blocked it. OKSnap shows an error in that case. Either choose another folder in Settings, or allow the app: <span class="ui">Windows Security, Virus &amp; threat protection, Ransomware protection, Allow an app through Controlled folder&nbsp;access</span>.</dd>
 <dt>A&nbsp;keyboard shortcut does not&nbsp;work.</dt>
 <dd>Another program already uses it. OKSnap warns about it after starting. Set a&nbsp;different one on the <span class="ui">Keyboard shortcuts</span> page of Settings, or free the shortcut in the other&nbsp;program.</dd>
+<dt>How do I&nbsp;update&nbsp;OKSnap?</dt>
+<dd>Close OKSnap, download the new <code>OKSnap.exe</code> from the release page and replace the old one with it. If you installed OKSnap with winget, run <code>winget upgrade ffscz.OKSnap</code>; a&nbsp;new version reaches winget a&nbsp;few days after the release. How to verify the download with the OKSnap you already have is described in SECURITY.md on&nbsp;GitHub.</dd>
 <dt>How do I&nbsp;keep the settings on a&nbsp;USB&nbsp;drive?</dt>
 <dd>Copy <code class="path">%APPDATA%\OKSnap\oksnap.ini</code> to the program folder. When the file is there and the folder is writable, the app uses&nbsp;it.</dd>
 <dt>How do I&nbsp;uninstall the&nbsp;app?</dt>
