@@ -1,8 +1,8 @@
 # OKSnap
 
-**A tiny, fast screen capture tool for Windows 10 and 11.** One 600 KB executable, no installer, no runtime, no network access.
-Capture a fixed rectangle, any area, a window, a menu or the whole desktop, then edit, save, copy or print it.
-A ruler, a loupe, a color picker and a window inspector are built in.
+**A tiny, fast screen capture tool for Windows&nbsp;10&nbsp;and&nbsp;11.** One 600&nbsp;KB executable, no installer, no runtime, no telemetry.
+Capture a&nbsp;fixed rectangle, any area, a&nbsp;window, a&nbsp;menu or the whole desktop, then edit, save, copy or print it.
+A&nbsp;ruler, a&nbsp;loupe, a&nbsp;color picker and a&nbsp;window inspector are built&nbsp;in.
 
 [Česky](README.cs.md)
 
@@ -91,7 +91,17 @@ The defaults can be changed in Settings.
 
 ## Privacy
 
-OKSnap never talks to the network: no telemetry, no statistics, no update checks.
+OKSnap sends no telemetry and no statistics.
+The only network access is the optional check for new versions, which stays off until you turn it on.
+OKSnap asks about it once, and you can change it in Settings, General, **Notify about new&nbsp;versions**.
+
+When the check is on, OKSnap downloads the small signed file `OKSnap.update` from GitHub Releases once a&nbsp;week and verifies its&nbsp;signature.
+GitHub sees your IP address and the time of the request, and the request counts toward the public download count of that&nbsp;file.
+Nothing else is sent: no cookies, no identifier, and the User-Agent is just&nbsp;`OKSnap`.
+With automatic proxy detection, Windows may also look for a&nbsp;proxy configuration in your local&nbsp;network.
+OKSnap only tells you about a&nbsp;new version, it never downloads or installs a&nbsp;program by&nbsp;itself.
+**Check now** in the About window checks once, even when the weekly check is&nbsp;off.
+
 It writes only the files you save and its settings file, `%APPDATA%\OKSnap\oksnap.ini`.
 For portable use, copy that file next to the&nbsp;executable.
 
@@ -102,6 +112,8 @@ This program will not transfer any information to other networked systems unless
 The executable is built with Control Flow Guard, CET shadow stack compatibility, EH continuation metadata and ASLR.
 DLLs are loaded only from System32, never from the program folder or from the network.
 It runs as a normal user and needs no administrator rights.
+Each release has an `OKSnap.update` file signed with the author's own key, kept outside GitHub.
+OKSnap announces a&nbsp;new version only when that signature is valid. See [SECURITY.md](SECURITY.md) for how to verify a&nbsp;download.
 
 ## First start
 

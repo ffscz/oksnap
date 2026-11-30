@@ -1,6 +1,6 @@
 # OKSnap
 
-**Malý a rychlý program na snímky obrazovky pro Windows&nbsp;10 a&nbsp;11.** Jeden soubor o velikosti 600&nbsp;KB, bez instalace, bez dalších knihoven a&nbsp;bez přístupu na internet.
+**Malý a rychlý program na snímky obrazovky pro Windows&nbsp;10 a&nbsp;11.** Jeden soubor o velikosti 600&nbsp;KB, bez instalace, bez dalších knihoven a&nbsp;bez telemetrie.
 Zachytí pevný obdélník, libovolnou oblast, okno, nabídku nebo celou plochu a&nbsp;snímek pak upravíte, uložíte, zkopírujete nebo vytisknete.
 Navíc má pravítko, lupu, kapátko barev a&nbsp;informace o&nbsp;okně.
 
@@ -47,7 +47,19 @@ Měřeno na stejném počítači v&nbsp;klidu po spuštění:
 
 ## Soukromí
 
-OKSnap nikdy nekomunikuje po síti: žádná telemetrie, statistiky ani kontrola aktualizací.
+OKSnap neposílá žádnou telemetrii ani statistiky.
+Jediný přístup k&nbsp;síti je volitelná kontrola nových verzí a&nbsp;do zapnutí je vypnutá.
+OKSnap se na ni jednou zeptá a&nbsp;změnit to jde v&nbsp;Nastavení, Obecné, **Upozorňovat na nové&nbsp;verze**.
+
+Když je kontrola zapnutá, OKSnap jednou týdně stáhne z&nbsp;GitHub Releases malý podepsaný soubor `OKSnap.update` a&nbsp;ověří jeho&nbsp;podpis.
+GitHub vidí vaši IP adresu a&nbsp;čas dotazu a&nbsp;dotaz se započítá do veřejného počtu stažení toho&nbsp;souboru.
+Nic dalšího se neodesílá: žádné cookies ani identifikátor, User-Agent je jen&nbsp;`OKSnap`.
+Při automatickém zjišťování proxy může Windows hledat nastavení proxy i&nbsp;v&nbsp;místní&nbsp;síti.
+OKSnap jen upozorní na novou verzi, sám nikdy žádný program nestahuje ani&nbsp;neinstaluje.
+Tlačítko **Zkontrolovat** v&nbsp;okně O&nbsp;aplikaci zkontroluje jednou, i&nbsp;když je týdenní kontrola&nbsp;vypnutá.
+Novou verzi OKSnap oznámí, jen když platí podpis vlastním klíčem autora, který není uložený na&nbsp;GitHubu.
+Jak ověřit stažený soubor, popisuje [SECURITY.md](SECURITY.md).
+
 Zapisuje jen soubory, které uložíte, a&nbsp;soubor nastavení `%APPDATA%\OKSnap\oksnap.ini`.
 Pro přenosné použití ho zkopírujte vedle exe.
 Program nepředává žádné informace jiným systémům v&nbsp;síti, pokud o&nbsp;to výslovně nepožádá uživatel nebo ten, kdo ho instaluje či&nbsp;provozuje.

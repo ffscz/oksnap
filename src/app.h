@@ -12,7 +12,7 @@
 #include <vector>
 
 #define APP_NAME L"OKSnap"
-#define APP_VERSION L"0.1.1"
+#define APP_VERSION L"0.1.2"
 
 enum class Mode { Fixed = 0, Area = 1, Window = 2, Desktop = 3, Last = 4 };
 constexpr int kModeCount = 5;
@@ -76,6 +76,12 @@ struct Config {
     bool minToTray = false;       // minimalizace schová okno do oznamovací oblasti
     bool closeToTray = true;      // křížek schová okno do oznamovací oblasti (jinak ukončí aplikaci)
     bool warnHkConflict = true;   // při spuštění upozornit na obsazené zkratky
+    // Nové verze (update.cpp): výchozí vypnuto, zapíná se jen se souhlasem uživatele
+    bool updateCheck = false;     // jednou týdně stáhnout podepsaný OKSnap.update z GitHubu
+    bool updateAsked = false;     // uživatel už na otázku odpověděl (první spuštění nebo přechod z 0.1.x)
+    long long updateLastCheck = 0;  // unixový čas poslední úspěšné kontroly
+    std::wstring updateLatest;    // novější ověřená verze z poslední kontroly (jen k zobrazení)
+    std::wstring updateNotified;  // verze, na kterou už upozornila bublina
     // Vzhled
     COLORREF canvasColor = 0;     // 0 = výchozí barva plátna z motivu, jinak RGB (černá se ukládá jako RGB(1, 1, 1))
     // Zvuky: index podle UiSound (kopírování, vložení, uložení, chyba)

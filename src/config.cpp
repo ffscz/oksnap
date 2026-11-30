@@ -1,5 +1,6 @@
 #include "app.h"
 #include "i18n.h"
+#include "update.h"
 #include <shlobj.h>
 #include <knownfolders.h>
 #include <shlwapi.h>
@@ -191,6 +192,15 @@ void ConfigLoad() {
     c.minToTray = GetInt(L"General", L"MinimizeToTray", 0) != 0;
     c.closeToTray = GetInt(L"General", L"CloseToTray", 1) != 0;
     c.warnHkConflict = GetInt(L"Hotkeys", L"WarnConflicts", 1) != 0;
+    c.updateCheck = GetInt(L"Update", L"Check", 0) != 0;
+    c.updateAsked = GetInt(L"Update", L"Asked", 0) != 0;
+    c.updateLastCheck = _wtoi64(GetStr(L"Update", L"LastCheck", L"0").c_str());
+    // Ručně upravené hodnoty se nepoužijí: jen platná verze, jinak prázdné.
+    int v[3];
+    c.updateLatest = GetStr(L"Update", L"Latest", L"");
+    if (!UpdateParseVersion(c.updateLatest, v)) c.updateLatest.clear();
+    c.updateNotified = GetStr(L"Update", L"Notified", L"");
+    if (!UpdateParseVersion(c.updateNotified, v)) c.updateNotified.clear();
     c.canvasColor = (COLORREF)GetInt(L"General", L"CanvasColor", 0) & 0x00FFFFFF;
     c.soundsOn = GetInt(L"Sounds", L"Enabled", 1) != 0;
     for (int i = 0; i < kSoundCount; ++i) {
@@ -269,6 +279,11 @@ static void ConfigSaveKeys() {
     PutInt(L"General", L"MinimizeToTray", c.minToTray);
     PutInt(L"General", L"CloseToTray", c.closeToTray);
     PutInt(L"Hotkeys", L"WarnConflicts", c.warnHkConflict);
+    PutInt(L"Update", L"Check", c.updateCheck);
+    PutInt(L"Update", L"Asked", c.updateAsked);
+    PutStr(L"Update", L"LastCheck", std::to_wstring(c.updateLastCheck));
+    PutStr(L"Update", L"Latest", c.updateLatest);
+    PutStr(L"Update", L"Notified", c.updateNotified);
     PutInt(L"General", L"CanvasColor", (int)(c.canvasColor & 0x00FFFFFF));
     PutInt(L"Sounds", L"Enabled", c.soundsOn);
     for (int i = 0; i < kSoundCount; ++i) {

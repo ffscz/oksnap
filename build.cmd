@@ -28,7 +28,7 @@ cl /nologo /std:c++20 /utf-8 /W4 /WX- /permissive- /EHsc /GR- /sdl /guard:cf /gu
    /Fo"%OUT%\\" /Fe"%OUT%\OKSnap.exe" ^
    "%ROOT%src\*.cpp" "%OUT%\app.res" ^
    /link /LTCG /OPT:REF /OPT:ICF /GUARD:CF /guard:ehcont /CETCOMPAT /SUBSYSTEM:WINDOWS /MANIFEST:NO /DEPENDENTLOADFLAG:0x800 ^
-   user32.lib gdi32.lib shell32.lib ole32.lib oleaut32.lib comctl32.lib dwmapi.lib shcore.lib shlwapi.lib windowscodecs.lib advapi32.lib uuid.lib gdiplus.lib uxtheme.lib winmm.lib comdlg32.lib winspool.lib || exit /b 1
+   user32.lib gdi32.lib shell32.lib ole32.lib oleaut32.lib comctl32.lib dwmapi.lib shcore.lib shlwapi.lib windowscodecs.lib advapi32.lib bcrypt.lib uuid.lib gdiplus.lib uxtheme.lib winmm.lib comdlg32.lib winspool.lib || exit /b 1
 
 echo.
 for %%F in ("%OUT%\OKSnap.exe") do echo Hotovo: %%~fF (%%~zF B)

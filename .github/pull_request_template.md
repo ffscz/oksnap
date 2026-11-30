@@ -7,4 +7,4 @@
 <!-- Windows version, display scaling, which test\ scripts you ran -->
 
 - [ ] Builds with `build.cmd` without warnings
-- [ ] No new libraries, network access or telemetry
+- [ ] No new libraries, telemetry or network access (beyond the opt-in update notice)

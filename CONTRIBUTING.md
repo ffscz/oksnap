@@ -36,7 +36,7 @@ OKSnap is meant to stay small, fast and private. A change is more likely to be a
 
 - keeps to C++20 and the Win32, GDI and WIC APIs already in use, with no new libraries or runtimes;
 - compiles without warnings at `/W4`;
-- adds no network access, telemetry or background services;
+- adds no network access (beyond the opt-in, signature-checked update notice), telemetry or background services;
 - keeps the executable small (it is about 600 KB);
 - works on Windows 10 1703 and later, with high DPI and several monitors;
 - follows the style of the file you edit.
