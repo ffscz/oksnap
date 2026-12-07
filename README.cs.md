@@ -20,6 +20,13 @@ Kdo používal MWSnap, bude jako doma, výchozí zkratky jsou stejné.
 
 Stáhněte `OKSnap.exe` v&nbsp;části [Releases](https://github.com/ffscz/oksnap/releases), uložte ho kamkoli a&nbsp;spusťte.
 
+Nebo ho nainstalujte přes [Scoop](https://scoop.sh):
+
+```
+scoop bucket add oksnap https://github.com/ffscz/oksnap
+scoop install oksnap
+```
+
 Požadavky: Windows&nbsp;11 nebo Windows&nbsp;10 od verze 1703, 64bitové.
 
 ## Co umí
