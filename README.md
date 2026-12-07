@@ -20,6 +20,13 @@ If you used MWSnap, you will feel at home, the default shortcuts are the same.
 
 Get `OKSnap.exe` from [Releases](https://github.com/ffscz/oksnap/releases), put it anywhere and run it. That is all.
 
+Or install it with [Scoop](https://scoop.sh):
+
+```
+scoop bucket add oksnap https://github.com/ffscz/oksnap
+scoop install oksnap
+```
+
 Requirements: Windows 11, or Windows 10 version 1703 or later, 64-bit.
 
 ## Features
