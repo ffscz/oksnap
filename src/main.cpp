@@ -882,6 +882,8 @@ void LayoutCanvasToolbar() {
         { 0, nullptr, nullptr, nullptr },
         { ID_FRAME, Ico::Frame, T(L"Rámeček"), T(L"Přidat rámeček") },
         { ID_CURSOR, Ico::Cursor, T(L"Kurzor"), T(L"Přidat kurzor do obrázku") },
+        { 0, nullptr, nullptr, nullptr },
+        { ID_SAVEAS, Ico::Save, T(L"Uložit"), T(L"Uložit jako (Ctrl+S)") },
     };
     HDC dc = GetDC(g_canvas);
     int total = 0;
@@ -895,8 +897,14 @@ void LayoutCanvasToolbar() {
             b.icon = d.ic;
             b.text = d.text;
             b.tip = d.tip;
+            if (d.id == ID_SAVEAS) {   // hlavní akce lišty: modré tlačítko jako Zachytit
+                b.kind = BtnKind::Primary;
+                b.bold = true;
+                b.iconPx = 18;
+            }
         }
         int w = b.kind == BtnKind::Separator ? S(9) : MeasureBtnWidth(dc, b, g_dpi);
+        if (b.kind == BtnKind::Primary) w += S(6);
         b.rc = { 0, 0, w, S(32) };
         total += w + S(2);
         bs.push_back(b);
