@@ -590,15 +590,21 @@ void Widgets::Paint(HDC dc, int dpi, const RECT& clip) const {
             DrawTextIn(dc, UiFont(14, b.selected ? FW_SEMIBOLD : FW_NORMAL, dpi), fg, b.text, tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
             break;
         }
-        case BtnKind::Primary: {
-            COLORREF bgc = b.disabled ? P.disabled : P.accent;
-            if (prs) bgc = Blend(bgc, UiIsDark() ? RGB(0, 0, 0) : RGB(255, 255, 255), 0.2);
+        case BtnKind::Primary:
+        case BtnKind::Secondary: {   // Secondary: stejné rozměry, šedá výplň (vedlejší akce vedle hlavní)
+            const bool sec = b.kind == BtnKind::Secondary;
+            const COLORREF ink2 = sec ? fg : P.onAccent;
+            COLORREF bgc = sec ? P.hover : b.disabled ? P.disabled : P.accent;
+            if (sec) {
+                if (prs) bgc = Blend(P.press, P.text, 0.08);
+                else if (hov) bgc = P.press;
+            } else if (prs) bgc = Blend(bgc, UiIsDark() ? RGB(0, 0, 0) : RGB(255, 255, 255), 0.2);
             else if (hov) bgc = Blend(bgc, UiIsDark() ? RGB(0, 0, 0) : RGB(255, 255, 255), 0.1);
             FillRound(dc, r, (float)S(6), bgc);
             HFONT f = UiFont(14, FW_SEMIBOLD, dpi);
             int tw = MeasureText(dc, f, b.text).cx;
             if (!b.icon) {   // jen text (např. Zavřít)
-                DrawTextIn(dc, f, P.onAccent, b.text, r, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+                DrawTextIn(dc, f, ink2, b.text, r, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
                 break;
             }
             // Na střed se dává viditelná kresba: ikona 18 px má kresbu od 2,7 do 15,3 px, mezera kresba-text 8 px.
@@ -607,10 +613,10 @@ void Widgets::Paint(HDC dc, int dpi, const RECT& clip) const {
             double ink = (14 + 1.75) * sc, margin = (3 - 0.875) * sc;   // kresba včetně tloušťky tahu
             double total = ink + S(8) + tw;
             int x0 = (int)((r.left + r.right) / 2.0 - total / 2 - margin + 0.5);
-            DrawSvgIcon(dc, b.icon, x0, r.top + (h - ip) / 2, ip, P.onAccent, 1.75f);
+            DrawSvgIcon(dc, b.icon, x0, r.top + (h - ip) / 2, ip, ink2, 1.75f);
             int tx = (int)(x0 + margin + ink + S(8) + 0.5);
             RECT tr{ tx, r.top, tx + tw + S(2), r.bottom };
-            DrawTextIn(dc, f, P.onAccent, b.text, tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+            DrawTextIn(dc, f, ink2, b.text, tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
             break;
         }
         case BtnKind::Toggle: {

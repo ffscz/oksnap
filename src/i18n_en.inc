@@ -155,6 +155,7 @@
 { L"Otevřít", L"Open" },
 { L"Otevřít obrázek (Ctrl+O)", L"Open image (Ctrl+O)" },
 { L"Uložit", L"Save" },
+{ L"Uložit snímek", L"Save image" },
 { L"Uložit jako (Ctrl+S)", L"Save as (Ctrl+S)" },
 { L"Kopírovat", L"Copy" },
 { L"Kopírovat do schránky (Ctrl+C)", L"Copy to clipboard (Ctrl+C)" },

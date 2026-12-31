@@ -790,7 +790,7 @@ void OpenSaveDir() {
 RECT ImageView() {
     RECT rc;
     GetClientRect(g_canvas, &rc);
-    rc.top += S(56);   // plovoucí lišta úprav
+    if (g_cfg.showPill) rc.bottom = std::max(rc.top, rc.bottom - S(56));   // plovoucí lišta úprav dole
     return rc;
 }
 
@@ -810,12 +810,15 @@ void SetZoom(int pct, bool fit) {
     // Zachovat bod uprostřed pohledu.
     RECT v = ImageView();
     double old = ZoomFactor();
-    double cx = (g_scrollX + (v.right - v.left) / 2.0) / old, cy = (g_scrollY + (v.bottom - v.top) / 2.0) / old;
+    const double hw = (v.right - v.left) / 2.0, hh = (v.bottom - v.top) / 2.0;
+    // Obrázek, který se do pohledu vejde, je vycentrovaný: jeho střed je i střed pohledu.
+    double cx = g_shot.w * old + S(48) <= 2 * hw ? g_shot.w / 2.0 : (g_scrollX - S(24) + hw) / old;
+    double cy = g_shot.h * old + S(32) <= 2 * hh ? g_shot.h / 2.0 : (g_scrollY - S(20) + hh) / old;
     g_cfg.zoomFit = fit;
     g_cfg.zoom = std::clamp(pct, 10, 2000);
     double nz = ZoomFactor();
-    g_scrollX = (int)(cx * nz - (v.right - v.left) / 2.0);
-    g_scrollY = (int)(cy * nz - (v.bottom - v.top) / 2.0);
+    g_scrollX = (int)(cx * nz + S(24) - hw);
+    g_scrollY = (int)(cy * nz + S(20) - hh);
     UpdateCanvas();
     if (Btn* b = g_w.Find(ID_ZOOMMENU)) {
         b->hint = FormatW(L"%d %%", ZoomPercent());
@@ -836,26 +839,54 @@ void ZoomStep(int dir) {
 }
 
 void UpdateScrollbars() {
-    if (!g_canvas) return;
-    RECT v = ImageView();
-    int vw = v.right - v.left, vh = v.bottom - v.top;
+    static bool inside = false;   // ukázání nebo schování posuvníku pošle WM_SIZE a ten volá znovu sem
+    if (!g_canvas || inside) return;
     double z = ZoomFactor();
     int cw = g_shot.empty() ? 0 : (int)std::lround(g_shot.w * z) + S(48);
     int ch = g_shot.empty() ? 0 : (int)std::lround(g_shot.h * z) + S(32);
-    g_scrollX = std::clamp(g_scrollX, 0, std::max(0, cw - vw));
-    g_scrollY = std::clamp(g_scrollY, 0, std::max(0, ch - vh));
+    // Které posuvníky jsou potřeba, se počítá z plochy bez nich. Přepnout jen při změně: schovávání a ukazování
+    // při každém posunu měnilo velikost plátna uprostřed tažení jezdce.
+    const LONG style = GetWindowLongW(g_canvas, GWL_STYLE);
+    const bool hadH = (style & WS_HSCROLL) != 0, hadV = (style & WS_VSCROLL) != 0;
+    const int sbw = GetSystemMetricsForDpi(SM_CXVSCROLL, g_dpi), sbh = GetSystemMetricsForDpi(SM_CYHSCROLL, g_dpi);
+    RECT v = ImageView();
+    const int fullW = v.right - v.left + (hadV ? sbw : 0), fullH = v.bottom - v.top + (hadH ? sbh : 0);
+    bool needH = false, needV = false;
+    if (!g_cfg.zoomFit) {
+        needV = ch > fullH;
+        needH = cw > fullW - (needV ? sbw : 0);
+        if (needH) needV = ch > fullH - sbh;
+        if (needV) needH = cw > fullW - sbw;
+    }
+    if (needH != hadH || needV != hadV) {
+        inside = true;
+        if (needH != hadH) ShowScrollBar(g_canvas, SB_HORZ, needH);
+        if (needV != hadV) ShowScrollBar(g_canvas, SB_VERT, needV);
+        inside = false;
+        if (g_cfg.zoomFit) {   // bez posuvníků je víc místa, přizpůsobený obrázek je jinak velký
+            z = ZoomFactor();
+            cw = g_shot.empty() ? 0 : (int)std::lround(g_shot.w * z) + S(48);
+            ch = g_shot.empty() ? 0 : (int)std::lround(g_shot.h * z) + S(32);
+        }
+        v = ImageView();
+    }
+    const int vw = v.right - v.left, vh = v.bottom - v.top;
+    g_scrollX = needH ? std::clamp(g_scrollX, 0, std::max(0, cw - vw)) : 0;
+    g_scrollY = needV ? std::clamp(g_scrollY, 0, std::max(0, ch - vh)) : 0;
     SCROLLINFO si{ sizeof si, SIF_RANGE | SIF_PAGE | SIF_POS | SIF_DISABLENOSCROLL };
     si.nMin = 0;
-    si.nMax = std::max(0, cw - 1);
-    si.nPage = vw;
-    si.nPos = g_scrollX;
-    SetScrollInfo(g_canvas, SB_HORZ, &si, TRUE);
-    ShowScrollBar(g_canvas, SB_HORZ, cw > vw);
-    si.nMax = std::max(0, ch - 1);
-    si.nPage = vh;
-    si.nPos = g_scrollY;
-    SetScrollInfo(g_canvas, SB_VERT, &si, TRUE);
-    ShowScrollBar(g_canvas, SB_VERT, ch > vh);
+    if (needH) {
+        si.nMax = std::max(0, cw - 1);
+        si.nPage = vw;
+        si.nPos = g_scrollX;
+        SetScrollInfo(g_canvas, SB_HORZ, &si, TRUE);
+    }
+    if (needV) {
+        si.nMax = std::max(0, ch - 1);
+        si.nPage = vh;
+        si.nPos = g_scrollY;
+        SetScrollInfo(g_canvas, SB_VERT, &si, TRUE);
+    }
 }
 
 void UpdateCanvasButtons();
@@ -888,6 +919,10 @@ void LayoutCanvasToolbar() {
     HDC dc = GetDC(g_canvas);
     int total = 0;
     std::vector<Btn> bs;
+    for (bool narrow : { false, true }) {   // úzké okno: Rámeček a Kurzor jen jako ikony s tooltipem
+    if (narrow && total + S(8) <= rc.right) break;
+    total = 0;
+    bs.clear();
     for (const D& d : defs) {
         Btn b;
         if (!d.ic) {
@@ -895,7 +930,7 @@ void LayoutCanvasToolbar() {
         } else {
             b.id = d.id;
             b.icon = d.ic;
-            b.text = d.text;
+            if (!narrow || d.id == ID_SAVEAS) b.text = d.text;
             b.tip = d.tip;
             if (d.id == ID_SAVEAS) {   // hlavní akce lišty: modré tlačítko jako Zachytit
                 b.kind = BtnKind::Primary;
@@ -909,9 +944,10 @@ void LayoutCanvasToolbar() {
         total += w + S(2);
         bs.push_back(b);
     }
+    }
     ReleaseDC(g_canvas, dc);
     total -= S(2);
-    int x = (rc.right - total) / 2, y = S(12) + S(5);
+    int x = (rc.right - total) / 2, y = rc.bottom - S(12) - S(5) - S(32);
     for (Btn& b : bs) {
         int w = b.rc.right;
         b.rc = { x, y, x + w, y + S(32) };
@@ -924,7 +960,8 @@ void LayoutCanvasToolbar() {
 
 void UpdateCanvasButtons() {
     for (Btn& b : g_cw.items) b.disabled = g_shot.empty();
-    for (UINT id : { (UINT)ID_SAVEAS, (UINT)ID_COPY, (UINT)ID_PRINT, (UINT)ID_ZOOMIN, (UINT)ID_ZOOMOUT, (UINT)ID_ZOOMMENU })
+    for (Btn& b : g_w.items) if (b.id == ID_SAVEAS) b.disabled = g_shot.empty();   // na liště i vedle Zachytit
+    for (UINT id : { (UINT)ID_COPY, (UINT)ID_PRINT, (UINT)ID_ZOOMIN, (UINT)ID_ZOOMOUT, (UINT)ID_ZOOMMENU })
         if (Btn* b = g_w.Find(id)) b->disabled = g_shot.empty();
     if (Btn* b = g_w.Find(ID_UNDO)) b->disabled = g_undo.empty();
     if (Btn* b = g_w.Find(ID_REDO)) b->disabled = g_redo.empty();
@@ -941,9 +978,11 @@ void PaintCanvas(HDC dc, const RECT& rc) {
         int contentW = dw + S(48), contentH = dh + S(32);
         int vw = v.right - v.left, vh = v.bottom - v.top;
         int dx = v.left + (contentW <= vw ? (vw - dw) / 2 : S(24) - g_scrollX);
-        int dy = v.top + (contentH <= vh ? (vh - dh) / 2 : S(8) - g_scrollY);
+        int dy = v.top + (contentH <= vh ? (vh - dh) / 2 : S(20) - g_scrollY);
         // 1px obrys obrázku: černá 10 % ve světlém, bílá 10 % v tmavém režimu (zásady UI).
         // Stín jako v návrhu (0 2px 8px, černá 14 %): vrstvy od vnějšího okraje ke snímku.
+        int saved = SaveDC(dc);
+        IntersectClipRect(dc, v.left, v.top, v.right, v.bottom);   // ani stín nesmí pod lištu
         int blur = S(8), off = S(2);
         for (int i = blur; i >= 1; --i) {
             double f = 1.0 - (double)(i - 1) / blur;   // 1 u snímku, k nule na okraji
@@ -952,8 +991,6 @@ void PaintCanvas(HDC dc, const RECT& rc) {
         }
         RECT outline{ dx - 1, dy - 1, dx + dw + 1, dy + dh + 1 };
         FillRect2(dc, outline, Blend(bg, UiIsDark() ? RGB(255, 255, 255) : RGB(0, 0, 0), 0.1));
-        int saved = SaveDC(dc);
-        IntersectClipRect(dc, v.left, v.top, v.right, v.bottom);
         BITMAPINFO bi{};
         bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
         bi.bmiHeader.biWidth = g_shot.w;
@@ -973,8 +1010,11 @@ void PaintCanvas(HDC dc, const RECT& rc) {
                 SetStretchBltMode(dc, COLORONCOLOR);
                 int ox = dx + (int)std::lround(sx0 * z), oy = dy + (int)std::lround(sy0 * z);
                 int ow = (int)std::lround(sx1 * z) - (int)std::lround(sx0 * z), oh = (int)std::lround(sy1 * z) - (int)std::lround(sy0 * z);
-                // StretchDIBits u obrázků shora dolů počítá zdrojové Y odspodu.
-                StretchDIBits(dc, ox, oy, ow, oh, sx0, g_shot.h - sy1, sx1 - sx0, sy1 - sy0, g_shot.px.data(), &bi, DIB_RGB_COLORS, SRCCOPY);
+                // Předat jen viditelné řádky jako samostatný obrázek. Zdrojové Y u obrázků shora dolů GDI při 1:1
+                // někdy počítá shora a jindy odspodu, na konci dlouhého obrázku se pak kreslil jeho začátek.
+                bi.bmiHeader.biHeight = -(sy1 - sy0);
+                const BYTE* rows = g_shot.px.data() + (size_t)sy0 * g_shot.w * 4;
+                StretchDIBits(dc, ox, oy, ow, oh, sx0, 0, sx1 - sx0, sy1 - sy0, rows, &bi, DIB_RGB_COLORS, SRCCOPY);
             }
         }
         // Nastavení, Zachycení: značka tam, kde byl kurzor (jen v náhledu, do souboru se nekreslí).
@@ -1011,7 +1051,7 @@ void PaintCanvas(HDC dc, const RECT& rc) {
         RECT p{ cx - pw / 2, y + th + gap, cx - pw / 2 + pw, y + total };
         DrawTextIn(dc, fp, P.muted, para, p, DT_CENTER | DT_WORDBREAK);
     }
-    // Plovoucí lišta úprav (nad obrázkem, neposouvá se).
+    // Plovoucí lišta úprav (pod obrázkem, neposouvá se).
     if (!g_cw.items.empty()) {
         RECT pill{ g_cw.items.front().rc.left - S(4), g_cw.items.front().rc.top - S(4),
                    g_cw.items.back().rc.right + S(4), g_cw.items.front().rc.bottom + S(4) };
@@ -1248,8 +1288,17 @@ void Layout() {
     go.text = T(L"Zachytit");
     go.tip = T(L"Zachytit vybraným režimem (Enter)");
     int goTop = std::max<int>(g_rail.bottom - S(16) - S(44), py + S(32) + S(16));
-    go.rc = { px, goTop, pr, goTop + S(44) };
+    const int goW = (pr - px - S(8)) / 2;
+    go.rc = { px, goTop, px + goW, goTop + S(44) };
     g_w.Add(go);
+    Btn sv;   // vedle Zachytit, šedě: hlavní akce zůstává jedna
+    sv.id = ID_SAVEAS;
+    sv.kind = BtnKind::Secondary;
+    sv.icon = Ico::Save;
+    sv.text = T(L"Uložit snímek");
+    sv.tip = T(L"Uložit jako (Ctrl+S)");
+    sv.rc = { pr - goW, goTop, pr, goTop + S(44) };
+    g_w.Add(sv);
     g_minClientH = py + S(32) + S(16) + S(44) + S(16) + (rc.bottom - g_rail.bottom);   // obsah panelu + tlačítko + spodní lišta
     if (!g_cfg.showRail) {   // Zobrazit: panel zachycení skrytý
         g_w.items.resize(railFrom);
@@ -2472,6 +2521,12 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     SetTimer(h, kTimerUpdate, 30 * 1000, nullptr);
 #ifdef OKSNAP_TESTHOOKS
     if (updateNow) UpdateCheckAsync(h);
+    if (!renderImage.empty()) {   // --image bez --render: obrázek rovnou v běžícím okně (test posouvání)
+        Shot s;
+        std::wstring err;
+        if (LoadImageFile(renderImage, s, err)) SetImage(std::move(s), false);
+        if (renderZoom > 0) SetZoom(renderZoom, false);
+    }
 #endif
 
     MSG msg;
