@@ -25,7 +25,7 @@ small = ImageFont.truetype(str(FONTS / 'segoeui.ttf'), 24)
 d.text((68, 262), 'OKSnap', font=bold, fill=INK)
 d.text((72, 370), 'Tiny, fast screen capture', font=reg, fill=INK)
 d.text((72, 410), 'for Windows 10 and 11', font=reg, fill=INK)
-d.text((72, 478), 'One 600 KB exe, no installer,', font=small, fill=MUTED)
+d.text((72, 478), 'One small exe, no installer,', font=small, fill=MUTED)
 d.text((72, 510), 'no telemetry. Free and open source.', font=small, fill=MUTED)
 
 shot = Image.open(ROOT / 'build' / 'shots-raw' / 'main-light.png').convert('RGBA')

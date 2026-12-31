@@ -12,6 +12,8 @@ Config g_cfg;
 bool g_restartRequested = false;
 
 static std::wstring g_iniPath;
+static bool g_portable = false;          // nastavení leží vedle exe
+static bool g_iniFromInternet = false;
 
 std::wstring FormatW(const wchar_t* fmt, ...) {
     wchar_t buf[1024];
@@ -51,6 +53,34 @@ bool DirWritable(const std::wstring& dir) {
     return true;
 }
 
+// Složka nastavení v profilu uživatele (%APPDATA%\OKSnap), prázdná = nejde zjistit.
+static std::wstring ProfileDir() {
+#ifdef OKSNAP_TESTHOOKS
+    wchar_t test[MAX_PATH]{};   // testy nesmí sahat na skutečné nastavení uživatele
+    if (GetEnvironmentVariableW(L"OKSNAP_PROFILE", test, MAX_PATH)) return test;
+#endif
+    PWSTR app = nullptr;
+    if (FAILED(SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr, &app))) return L"";
+    std::wstring dir = std::wstring(app) + L"\\OKSnap";
+    CoTaskMemFree(app);
+    return dir;
+}
+
+// Soubor stažený z internetu (značka Windows Zone.Identifier, zóna 3 a vyšší). Značka bez čísla = z internetu.
+static bool FromInternet(const std::wstring& file) {
+    HANDLE h = CreateFileW((file + L":Zone.Identifier").c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                           nullptr, OPEN_EXISTING, 0, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return false;   // bez značky, nebo disk značky neumí (USB, NAS)
+    char buf[1024]{};
+    DWORD n = 0;
+    BOOL ok = ReadFile(h, buf, sizeof buf - 1, &n, nullptr);
+    CloseHandle(h);
+    const char* z = ok ? StrStrIA(buf, "ZoneId=") : nullptr;
+    return !z || z[7] < '0' || z[7] > '2';
+}
+
+bool ConfigIniFromInternet() { return g_iniFromInternet; }
+
 std::wstring ConfigPath() {
     if (!g_iniPath.empty()) return g_iniPath;
     // Přenosný režim jen tehdy, když vedle exe už leží obyčejný soubor oksnap.ini a složka je
@@ -58,11 +88,15 @@ std::wstring ConfigPath() {
     std::wstring dir = ExeDir();
     DWORD a = GetFileAttributesW((dir + L"\\oksnap.ini").c_str());
     bool portable = a != INVALID_FILE_ATTRIBUTES && !(a & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) && DirWritable(dir);
+    if (portable && FromInternet(dir + L"\\oksnap.ini")) {
+        portable = false;
+        g_iniFromInternet = true;
+    }
+    g_portable = portable;
     if (!portable) {
-        PWSTR app = nullptr;
-        if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr, &app))) {
-            dir = std::wstring(app) + L"\\OKSnap";
-            CoTaskMemFree(app);
+        std::wstring profile = ProfileDir();
+        if (!profile.empty()) {
+            dir = profile;
             CreateDirectoryW(dir.c_str(), nullptr);
         }
     }
@@ -89,6 +123,35 @@ static std::wstring GetStr(const wchar_t* sec, const wchar_t* key, const std::ws
     GetPrivateProfileStringW(sec, key, def.c_str(), buf, _countof(buf), ConfigPath().c_str());
     return buf;
 }
+
+// Přenosné ini mohl vedle exe podstrčit někdo cizí. Cesta mimo místní disk (\\server\..., \\?\...) z něj platí,
+// jen když ji uživatel sám nastavil nebo potvrdil: je v jeho profilu, kam ji zapisuje ConfigSave (Trust).
+// Do té doby se s cestou nesmí pracovat, už pouhý dotaz na ni posílá na server přihlášení do Windows.
+static bool LocalPath(const std::wstring& p) {
+    return p.size() > 2 && ((p[0] | 32) >= L'a' && (p[0] | 32) <= L'z') && p[1] == L':' && (p[2] == L'\\' || p[2] == L'/');
+}
+static bool Trusted(const wchar_t* sec, const std::wstring& key, const std::wstring& path) {
+    if (!g_portable || path.empty() || LocalPath(path)) return true;
+    std::wstring profile = ProfileDir();
+    if (profile.empty()) return false;
+    profile += L"\\oksnap.ini";
+    for (const wchar_t* s : { sec, L"Trusted" }) {
+        wchar_t buf[1024];
+        GetPrivateProfileStringW(s, key.c_str(), L"", buf, _countof(buf), profile.c_str());
+        if (CompareStringOrdinal(buf, -1, path.c_str(), -1, TRUE) == CSTR_EQUAL) return true;
+    }
+    return false;
+}
+static void Trust(const wchar_t* sec, const std::wstring& key, const std::wstring& path) {
+    if (Trusted(sec, key, path)) return;
+    std::wstring profile = ProfileDir();
+    if (profile.empty()) return;
+    CreateDirectoryW(profile.c_str(), nullptr);
+    profile += L"\\oksnap.ini";
+    EnsureUnicodeIni(profile);
+    WritePrivateProfileStringW(L"Trusted", key.c_str(), path.c_str(), profile.c_str());
+}
+
 // ConfigSave skládá sekce v paměti a každou zapíše jedním voláním, jen když se změnila.
 // Jednotlivé WritePrivateProfileStringW soubor pokaždé otevřou a přepíšou (81 klíčů = 0,6 s).
 static std::map<std::wstring, std::wstring>* g_batch = nullptr;
@@ -143,6 +206,14 @@ void ConfigLoad() {
     c.autoSave = c.firstRunDone && GetInt(L"Save", L"AutoSave", 0) != 0;
     c.saveDir = GetStr(L"Save", L"Folder", defDir);
     if (PathIsRelativeW(c.saveDir.c_str())) c.saveDir = defDir;   // relativní by se vztahovala k náhodné pracovní složce
+    if (c.saveDir != defDir && !Trusted(L"Save", L"Folder", c.saveDir)) {
+        if (c.firstRunDone) {   // jinak se na složku ptá první spuštění
+            c.askDir = c.saveDir;
+            c.askAutoSave = c.autoSave;
+        }
+        c.saveDir = defDir;
+        c.autoSave = false;
+    }
     c.format = GetStr(L"Save", L"Format", L"png");
     c.jpegQuality = std::clamp(GetInt(L"Save", L"JpegQuality", 90), 1, 100);
     c.namePattern = GetStr(L"Save", L"NamePattern", en ? L"screenshot-{date}-{time}" : L"snimek-{datum}-{cas}");
@@ -208,6 +279,10 @@ void ConfigLoad() {
         c.soundMode[i] = std::clamp(GetInt(L"Sounds", (k + L"Mode").c_str(), 1), 0, 2);
         c.soundFile[i] = GetStr(L"Sounds", (k + L"File").c_str(), L"");
         if (!c.soundFile[i].empty() && PathIsRelativeW(c.soundFile[i].c_str())) c.soundFile[i].clear();
+        if (!Trusted(L"Sounds", k + L"File", c.soundFile[i])) {   // zůstane systémový zvuk
+            c.soundFile[i].clear();
+            c.soundMode[i] = std::min(c.soundMode[i], 1);
+        }
     }
 }
 
@@ -224,8 +299,9 @@ static void ConfigSaveKeys() {
     PutInt(L"Capture", L"LastTop", c.lastRect.top);
     PutInt(L"Capture", L"LastRight", c.lastRect.right);
     PutInt(L"Capture", L"LastBottom", c.lastRect.bottom);
-    PutInt(L"Save", L"AutoSave", c.autoSave);
-    PutStr(L"Save", L"Folder", c.saveDir);
+    const bool ask = !c.askDir.empty();   // dotaz ještě čeká na odpověď: v souboru zůstává původní nastavení
+    PutInt(L"Save", L"AutoSave", ask ? c.askAutoSave : c.autoSave);
+    PutStr(L"Save", L"Folder", ask ? c.askDir : c.saveDir);
     PutStr(L"Save", L"Format", c.format);
     PutInt(L"Save", L"JpegQuality", c.jpegQuality);
     PutStr(L"Save", L"NamePattern", c.namePattern);
@@ -300,6 +376,9 @@ void ConfigSave() {
     g_batch = &batch;
     ConfigSaveKeys();
     g_batch = nullptr;
+    // Cesty v g_cfg uživatel vybral, nebo už byly důvěryhodné.
+    Trust(L"Save", L"Folder", g_cfg.saveDir);
+    for (int i = 0; i < kSoundCount; ++i) Trust(L"Sounds", std::wstring(kSoundNames[i]) + L"File", g_cfg.soundFile[i]);
     for (auto& [sec, body] : batch) {
         auto it = g_written.find(sec);
         if (it != g_written.end() && it->second == body) continue;   // beze změny: soubor se nepřepisuje

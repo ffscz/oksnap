@@ -250,7 +250,7 @@ bool SaveImage(const Shot& s, const std::wstring& path, std::wstring& err, HRESU
     return true;
 }
 
-bool LoadImageFile(const std::wstring& path, Shot& out, std::wstring& err) {
+bool LoadImageFile(const std::wstring& path, Shot& out, std::wstring& err, HWND owner) {
     IWICBitmapDecoder* dec = nullptr;
     IWICBitmapFrameDecode* fr = nullptr;
     IWICFormatConverter* conv = nullptr;
@@ -262,6 +262,12 @@ bool LoadImageFile(const std::wstring& path, Shot& out, std::wstring& err) {
     UINT w = 0, h = 0;
     if (SUCCEEDED(hr)) hr = conv->GetSize(&w, &h);
     if (SUCCEEDED(hr) && (w == 0 || h == 0 || (unsigned long long)w * h > 400000000ull)) hr = E_INVALIDARG;
+    // Malý soubor může mít obří rozměry (1 pixel = 4 B v paměti): nad 100 Mpx rozhodne uživatel.
+    bool refused = SUCCEEDED(hr) && owner && (unsigned long long)w * h > 100000000ull &&
+                   MessageBoxW(owner, FormatW(T(L"Obrázek má %u × %u px a v paměti zabere asi %u MB.\n\nChcete ho otevřít?"),
+                                              w, h, (UINT)((unsigned long long)w * h * 4 >> 20)).c_str(),
+                               APP_NAME, MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) != IDYES;
+    if (refused) hr = E_ABORT;
     if (SUCCEEDED(hr)) {
         Shot s;
         s.w = (int)w;
@@ -284,6 +290,7 @@ bool LoadImageFile(const std::wstring& path, Shot& out, std::wstring& err) {
     Release(conv);
     Release(fr);
     Release(dec);
+    if (refused) { err.clear(); return false; }
     if (FAILED(hr)) { err = FormatW(T(L"Obrázek nejde otevřít (0x%08X)."), (unsigned)hr); return false; }
     return true;
 }

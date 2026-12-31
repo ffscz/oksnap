@@ -12,7 +12,7 @@
 #include <vector>
 
 #define APP_NAME L"OKSnap"
-#define APP_VERSION L"0.1.3"
+#define APP_VERSION L"0.1.4"
 
 enum class Mode { Fixed = 0, Area = 1, Window = 2, Desktop = 3, Last = 4 };
 constexpr int kModeCount = 5;
@@ -35,6 +35,9 @@ struct Config {
     bool startHidden = false;
     int delayMs = 200;
     std::wstring saveDir;
+    // Síťová složka z přenosného ini, kterou uživatel ještě nepotvrdil: do odpovědi se na ni nesahá.
+    std::wstring askDir;
+    bool askAutoSave = false;
     std::wstring format = L"png";   // png, jpg, bmp, gif, tif
     int jpegQuality = 90;
     std::wstring namePattern = L"snimek-{datum}-{cas}";
@@ -97,6 +100,7 @@ constexpr int kSoundCount = 4;
 void ConfigLoad();
 void ConfigSave();
 std::wstring ConfigPath();
+bool ConfigIniFromInternet();   // oksnap.ini vedle exe je stažený z internetu, proto se nepoužil
 void AppShowHelp();                                    // nápověda v prohlížeči (main.cpp)
 bool AppCopyText(HWND owner, const std::wstring& s);   // text do schránky (tools.cpp)
 bool DirWritable(const std::wstring& dir);
@@ -122,7 +126,9 @@ void ImageDone();
 bool SaveImage(const Shot& s, const std::wstring& path, std::wstring& err, HRESULT* hrOut = nullptr, bool replace = true);
 // Hlášení, že na operaci nestačí paměť (std::bad_alloc u velkých obrázků).
 void ReportNoMemory(HWND owner);
-bool LoadImageFile(const std::wstring& path, Shot& out, std::wstring& err);
+// Na obrázek nad 100 Mpx se zeptá ještě před načtením (owner = okno pro dotaz, nullptr = neptat se).
+// Odmítnutí vrací false a prázdný err.
+bool LoadImageFile(const std::wstring& path, Shot& out, std::wstring& err, HWND owner);
 bool CopyToClipboard(HWND owner, const Shot& s);
 bool PasteFromClipboard(HWND owner, Shot& out);
 // Plná cesta pro automatické uložení podle g_cfg (název, číslo od-do, datum a čas). Existující soubor

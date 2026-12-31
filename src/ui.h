@@ -41,7 +41,7 @@ void DrawTextIn(HDC dc, HFONT f, COLORREF c, const std::wstring& t, RECT r, UINT
 SIZE MeasureText(HDC dc, HFONT f, const std::wstring& t);
 
 // --- Tlačítka kreslená ve vlastním okně ---
-enum class BtnKind { Tool, Mode, Primary, Toggle, Dropdown, Separator, Field, Caption };
+enum class BtnKind { Tool, Mode, Primary, Secondary, Toggle, Dropdown, Separator, Field, Caption };
 
 struct Btn {
     UINT id = 0;

@@ -122,8 +122,8 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 <h3>Hlavní&nbsp;okno</h3>
 <ul>
 <li><span class="ui">Hlavní lišta</span> nahoře: Otevřít, Uložit, Kopírovat, Vložit, Tisk, Zpět, Znovu, tlačítka čtyř nástrojů, přepínač <span class="ui">Automatické ukládání</span> a&nbsp;tlačítko <span class="ui">Nastavení a&nbsp;další volby</span>, které otevře nabídku s&nbsp;Nastavením, složkou snímků, vzhledem, podnabídkami Zobrazit a&nbsp;Uložený soubor, úpravou souboru nastavení, informacemi o&nbsp;aplikaci&nbsp;a&nbsp;ukončením.</li>
-<li><span class="ui">Panel zachycení</span> vlevo: výběr režimu, jeho volby, zpoždění a&nbsp;tlačítko&nbsp;<span class="ui">Zachytit</span>.</li>
-<li><span class="ui">Plátno</span> s&nbsp;posledním snímkem a&nbsp;nad ním <span class="ui">Lišta obrázku</span>&nbsp;s&nbsp;úpravami.</li>
+<li><span class="ui">Panel zachycení</span> vlevo: výběr režimu, jeho volby, zpoždění a&nbsp;tlačítka <span class="ui">Zachytit</span> a&nbsp;<span class="ui">Uložit&nbsp;snímek</span>.</li>
+<li><span class="ui">Plátno</span> s&nbsp;posledním snímkem a&nbsp;pod ním <span class="ui">Lišta obrázku</span>&nbsp;s&nbsp;úpravami.</li>
 <li><span class="ui">Stavový řádek</span> dole: rozměr obrázku, barevná hloubka, poslední zpráva nebo cesta k&nbsp;uloženému souboru a&nbsp;ovládání&nbsp;přiblížení.</li>
 </ul>
 <p>Lišty se zapínají a&nbsp;vypínají v&nbsp;podnabídce <span class="ui">Zobrazit</span> (Hlavní lišta, Lišta obrázku, Panel zachycení, Stavový řádek, Ukázat vše, Skrýt vše). Stejnou nabídku jako tlačítko Nastavení a&nbsp;další volby otevře i&nbsp;pravé tlačítko myši na titulku okna, takže skryté lišty vrátíte i&nbsp;bez hlavní lišty. Podnabídka <span class="ui">Uložený soubor</span> naposledy uložený soubor otevře v&nbsp;prohlížeči obrázků, přejmenuje nebo přesune do koše (obrázek v&nbsp;okně přitom&nbsp;zůstane).</p>
@@ -172,7 +172,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 <p>Po zachycení se snímek ukáže v&nbsp;okně, podle nastavení se zkopíruje do schránky, uloží nebo vytiskne a&nbsp;stavový řádek shrne, co se s&nbsp;ním&nbsp;stalo.</p>
 
 <h2 id="upravy">3. Úpravy&nbsp;obrázku</h2>
-<p>Úpravy jsou na Liště obrázku nad plátnem. Pracují se snímkem v&nbsp;okně, ne s&nbsp;uloženým souborem: po úpravě je obrázek označený jako neuložený a&nbsp;uložíte ho přes <kbd>Ctrl+S</kbd> nebo tlačítkem <span class="ui">Uložit</span> na konci&nbsp;lišty.</p>
+<p>Úpravy jsou na Liště obrázku pod snímkem. Pracují se snímkem v&nbsp;okně, ne s&nbsp;uloženým souborem: po úpravě je obrázek označený jako neuložený a&nbsp;uložíte ho přes <kbd>Ctrl+S</kbd>&#8288;, tlačítkem <span class="ui">Uložit</span> na konci lišty nebo <span class="ui">Uložit snímek</span> vedle tlačítka&nbsp;Zachytit.</p>
 <dl>
 <dt>Překlopit vodorovně, Překlopit&nbsp;svisle</dt>
 <dd>Zrcadlově převrátí obrázek zleva doprava nebo shora&nbsp;dolů.</dd>
@@ -183,7 +183,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 <dt>Kurzor</dt>
 <dd>Vloží do obrázku ukazatel myši. Na výběr je 21&nbsp;typů jako v&nbsp;MWSnap&nbsp;3 (šipka, kříž, textový kurzor, změny velikosti, přesýpací hodiny, ruka a&nbsp;další) a&nbsp;velikost podle systému, 32, 48&nbsp;nebo&nbsp;64&nbsp;px. Hrot kurzoru umístíte kliknutím nebo tažením v&nbsp;náhledu, přesnou polohu zadáte v&nbsp;polích X&nbsp;a&nbsp;Y.</dd>
 <dt>Zpět&nbsp;a&nbsp;Znovu</dt>
-<dd><kbd>Ctrl+Z</kbd> vrátí poslední úpravu, <kbd>Ctrl+Y</kbd> nebo <kbd>Ctrl+Shift+Z</kbd> ji provede znovu. Zpět funguje i&nbsp;pro nový snímek, otevřený nebo vložený obrázek. Počet kroků (výchozí 10) nastavíte v&nbsp;Nastavení na kartě&nbsp;Obecné.</dd>
+<dd><kbd>Ctrl+Z</kbd> vrátí poslední úpravu, <kbd>Ctrl+Y</kbd> nebo <kbd>Ctrl+Shift+Z</kbd> ji provede znovu. Zpět funguje i&nbsp;pro nový snímek, otevřený nebo vložený obrázek. Počet kroků (výchozí 10) nastavíte v&nbsp;Nastavení na kartě&nbsp;Obecné. U&nbsp;velmi velkých obrázků jich může být méně, historie zabere nejvýš asi 1&nbsp;GB&nbsp;paměti.</dd>
 <dt>Přiblížení</dt>
 <dd>Ovládání je vpravo ve stavovém řádku: plus, minus a&nbsp;nabídka s&nbsp;úrovněmi od 10&nbsp;do&nbsp;2000&nbsp;% a&nbsp;volbou <span class="ui">Přizpůsobit oknu</span>. Z&nbsp;klávesnice <kbd>Ctrl++</kbd>&#8288;, <kbd>Ctrl+−</kbd>&#8288;, <kbd>Ctrl+0</kbd> (přizpůsobit oknu) a&nbsp;<kbd>Ctrl+1</kbd> (100&nbsp;%), myší <kbd>Ctrl</kbd> + kolečko. Kolečko posouvá obrázek svisle, se Shiftem vodorovně. Větší obrázek posunete také tažením&nbsp;myší.</dd>
 </dl>
@@ -347,6 +347,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 
 <h2 id="soubor-nastaveni">9. Soubor&nbsp;nastavení</h2>
 <p>Nastavení se ukládá do souboru <code class="path">%APPDATA%\OKSnap\oksnap.ini</code>&#8288;. Výjimkou je přenosný režim: když ve složce s&nbsp;programem už leží soubor <code>oksnap.ini</code> a&nbsp;do složky jde zapisovat, použije se ten, takže aplikaci můžete nosit i&nbsp;s&nbsp;nastavením na USB&nbsp;disku. Soubor ve složce s&nbsp;programem aplikace sama nikdy&nbsp;nezaloží.</p>
+<p>Přenosný soubor nastavení mohl vedle programu podstrčit i&nbsp;někdo cizí, proto má dvě pojistky. Soubor stažený z&nbsp;internetu se nepoužije, dokud ho ve Vlastnostech souboru neodblokujete volbou <span class="ui">Odblokovat</span>&#8288;. A&nbsp;když ukládá snímky do síťové složky, kterou jste v&nbsp;OKSnapu na tomto počítači sami nenastavili, aplikace se nejdřív zeptá. Neznámé zvuky ze sítě nahradí systémovým&nbsp;zvukem.</p>
 <p>Položka <span class="ui">Upravit soubor nastavení</span> v&nbsp;nabídce dalších voleb otevře soubor v&nbsp;Poznámkovém bloku. Změny provedené přímo v&nbsp;souboru se projeví po restartu aplikace. V&nbsp;souboru jsou i&nbsp;hodnoty, které okno Nastavení nemá, například poloha a&nbsp;nastavení nástrojů nebo volby&nbsp;tisku.</p>
 <p class="note">Soubor je v&nbsp;kódování UTF-16, aby správně fungovaly cesty s&nbsp;diakritikou. Při ruční úpravě ho uložte ve stejném&nbsp;kódování.</p>
 
