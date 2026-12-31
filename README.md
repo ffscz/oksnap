@@ -1,6 +1,6 @@
 # OKSnap
 
-**A tiny, fast screen capture tool for Windows&nbsp;10&nbsp;and&nbsp;11.** One 600&nbsp;KB executable, no installer, no runtime, no telemetry.
+**A tiny, fast screen capture tool for Windows&nbsp;10&nbsp;and&nbsp;11.** One executable under 700&nbsp;KB, no installer, no runtime, no telemetry.
 Capture a&nbsp;fixed rectangle, any area, a&nbsp;window, a&nbsp;menu or the whole desktop, then edit, save, copy or print it.
 A&nbsp;ruler, a&nbsp;loupe, a&nbsp;color picker and a&nbsp;window inspector are built&nbsp;in.
 
@@ -69,7 +69,7 @@ Measured on the same PC, idle after start:
 
 | | MWSnap 3 | OKSnap |
 |---|---|---|
-| Files | 417 KB exe in a 32-file folder | one 585 KB exe |
+| Files | 417 KB exe in a 32-file folder | one exe under 700 KB |
 | Private memory | 4.3 MB | 3.0 MB |
 | GDI / USER objects | 146 / 148 | 42 / 21 |
 | Start | about 750 ms | about 100 ms |
@@ -109,8 +109,11 @@ With automatic proxy detection, Windows may also look for a&nbsp;proxy configura
 OKSnap only tells you about a&nbsp;new version, it never downloads or installs a&nbsp;program by&nbsp;itself.
 **Check now** in the About window checks once, even when the weekly check is&nbsp;off.
 
-It writes only the files you save and its settings file, `%APPDATA%\OKSnap\oksnap.ini`.
-For portable use, copy that file next to the&nbsp;executable.
+It writes only the files you save, its settings file `%APPDATA%\OKSnap\oksnap.ini` and, when you open the help, a&nbsp;help page in `%TEMP%\OKSnap`.
+If you let it start with Windows, it adds one entry to the startup programs of your&nbsp;account.
+For portable use, copy the settings file next to the&nbsp;executable.
+A&nbsp;portable settings file downloaded from the internet is ignored until you unblock&nbsp;it,
+and OKSnap asks before it saves to a&nbsp;network folder you haven't set on that&nbsp;computer.
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 

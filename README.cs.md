@@ -1,6 +1,6 @@
 # OKSnap
 
-**Malý a rychlý program na snímky obrazovky pro Windows&nbsp;10 a&nbsp;11.** Jeden soubor o velikosti 600&nbsp;KB, bez instalace, bez dalších knihoven a&nbsp;bez telemetrie.
+**Malý a rychlý program na snímky obrazovky pro Windows&nbsp;10 a&nbsp;11.** Jeden soubor do 700&nbsp;KB, bez instalace, bez dalších knihoven a&nbsp;bez telemetrie.
 Zachytí pevný obdélník, libovolnou oblast, okno, nabídku nebo celou plochu a&nbsp;snímek pak upravíte, uložíte, zkopírujete nebo vytisknete.
 Navíc má pravítko, lupu, kapátko barev a&nbsp;informace o&nbsp;okně.
 
@@ -45,7 +45,7 @@ Měřeno na stejném počítači v&nbsp;klidu po spuštění:
 
 | | MWSnap&nbsp;3 | OKSnap |
 |---|---|---|
-| Soubory | exe 417&nbsp;KB ve složce s&nbsp;32&nbsp;soubory | jeden exe 585&nbsp;KB |
+| Soubory | exe 417&nbsp;KB ve složce s&nbsp;32&nbsp;soubory | jeden exe do 700&nbsp;KB |
 | Vlastní paměť | 4,3&nbsp;MB | 3,0&nbsp;MB |
 | Objekty GDI / USER | 146 / 148 | 42 / 21 |
 | Start | asi 750&nbsp;ms | asi 100&nbsp;ms |
@@ -67,8 +67,11 @@ Tlačítko **Zkontrolovat** v&nbsp;okně O&nbsp;aplikaci zkontroluje jednou, i&n
 Novou verzi OKSnap oznámí, jen když platí podpis vlastním klíčem autora, který není uložený na&nbsp;GitHubu.
 Jak ověřit stažený soubor, popisuje [SECURITY.md](SECURITY.md).
 
-Zapisuje jen soubory, které uložíte, a&nbsp;soubor nastavení `%APPDATA%\OKSnap\oksnap.ini`.
-Pro přenosné použití ho zkopírujte vedle exe.
+Zapisuje jen soubory, které uložíte, soubor nastavení `%APPDATA%\OKSnap\oksnap.ini` a&nbsp;při otevření nápovědy její stránku do&nbsp;`%TEMP%\OKSnap`.
+Když zapnete spouštění s&nbsp;Windows, přidá jednu položku mezi programy po spuštění vašeho&nbsp;účtu.
+Pro přenosné použití zkopírujte soubor nastavení vedle&nbsp;exe.
+Přenosný soubor stažený z&nbsp;internetu se nepoužije, dokud ho&nbsp;neodblokujete,
+a&nbsp;před ukládáním do síťové složky, kterou jste na tom počítači sami nenastavili, se OKSnap&nbsp;zeptá.
 Program nepředává žádné informace jiným systémům v&nbsp;síti, pokud o&nbsp;to výslovně nepožádá uživatel nebo ten, kdo ho instaluje či&nbsp;provozuje.
 
 ## První spuštění
