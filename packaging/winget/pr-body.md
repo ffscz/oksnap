@@ -1,6 +1,6 @@
 ## 📖 Description
 
-New package: ffscz.OKSnap version 0.1.0, a small open source screen capture tool for Windows (portable x64 executable from the GitHub release).
+New package: ffscz.OKSnap version 0.1.3, a small open source screen capture tool for Windows (portable x64 executable from the GitHub release).
 
 ## ✅ Checklist
 
