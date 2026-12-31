@@ -1,12 +1,12 @@
 {
-    "version": "0.1.3",
+    "version": "0.1.4",
     "description": "Tiny, fast native screen capture tool with pixel ruler, loupe and color picker.",
     "homepage": "https://github.com/ffscz/oksnap",
     "license": "GPL-3.0-or-later",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/ffscz/oksnap/releases/download/v0.1.3/OKSnap.exe",
-            "hash": "647de78b76ffe8109826d4e5b2ed3e171d745ead014e72b68e06fce55d468de1"
+            "url": "https://github.com/ffscz/oksnap/releases/download/v0.1.4/OKSnap.exe",
+            "hash": "9d1bf315de0fcab2c0724de749d021bd6672f3c073b0ceccbd1162c209304248"
         }
     },
     "bin": "OKSnap.exe",
