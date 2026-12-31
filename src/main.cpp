@@ -160,6 +160,9 @@ bool Blocked() {
 // Totéž bez pípnutí a přepnutí okna, pro věci na pozadí (oznámení nové verze).
 bool IsBusy() { return g_busy || !IsWindowEnabled(g_main); }
 
+// Historie Zpět nejvýš 1 GB (vždy aspoň jeden krok), jinak by ji pár úprav velkého obrázku nafouklo na mnoho GB.
+constexpr size_t kUndoBytes = (size_t)1 << 30;
+
 // Uloží stav pro Zpět; vrací true, když se uložil (na konec g_undo).
 bool PushUndo() {
     if (g_shot.empty() || g_cfg.undoDepth <= 0) return false;
@@ -169,7 +172,12 @@ bool PushUndo() {
         g_undo.clear();
         return false;
     }
-    while ((int)g_undo.size() > g_cfg.undoDepth) g_undo.erase(g_undo.begin());
+    size_t bytes = 0;
+    for (const Shot& s : g_undo) bytes += s.px.size();
+    while ((int)g_undo.size() > g_cfg.undoDepth || (g_undo.size() > 1 && bytes > kUndoBytes)) {
+        bytes -= g_undo.front().px.size();
+        g_undo.erase(g_undo.begin());
+    }
     return true;
 }
 
@@ -374,6 +382,27 @@ bool ChooseSaveDir(const wchar_t* intro) {
         }
         title = T(L"Do této složky Windows nedovolí ukládat, vyberte prosím jinou");
     }
+}
+
+// Přenosné nastavení ukazuje do síťové složky, kterou tenhle uživatel ještě nepotvrdil.
+void AskNetworkDir() {
+    std::wstring dir = g_cfg.askDir;
+    int answer = MessageBoxW(g_main, (T(L"Ukládat snímky do síťové složky?\n\n") + dir +
+                                    T(L"\n\nSložku určuje soubor oksnap.ini vedle programu. Pokud ji neznáte, zvolte\u00A0Ne.")).c_str(),
+                           APP_NAME, MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2 | MB_SETFOREGROUND);
+    if (answer != IDYES && answer != IDNO) return;   // program se zavírá bez odpovědi: nastavení nechat být
+    const bool yes = answer == IDYES;
+    g_cfg.askDir.clear();
+    if (yes) {
+        g_cfg.saveDir = dir;
+        g_cfg.autoSave = g_cfg.askAutoSave;
+    }
+    ConfigSave();
+    SetStatus(g_cfg.autoSave ? T(L"Snímky se budou ukládat do ") + g_cfg.saveDir
+              : yes          ? std::wstring()
+                             : T(L"Síťová složka se nepoužije, automatické ukládání je vypnuté."));
+    Layout();
+    InvalidateAll();
 }
 
 void FirstRun() {
@@ -740,12 +769,12 @@ void OpenFile() {
             if (SUCCEEDED(it->GetDisplayName(SIGDN_FILESYSPATH, &p))) {
                 Shot s;
                 std::wstring err;
-                if (LoadImageFile(p, s, err)) {
+                if (LoadImageFile(p, s, err, g_main)) {
                     SetImage(std::move(s), true);
                     g_lastSaved = p;
                     SetStatus(FormatW(T(L"Otevřeno %d × %d px."), g_shot.w, g_shot.h));
                     UpdateTitle();
-                } else {
+                } else if (!err.empty()) {   // prázdné = uživatel velký obrázek odmítl
                     SetStatus(err);
                     PlayUiSound(UiSound::Error);
                 }
@@ -2343,6 +2372,38 @@ int RunRender(HWND h, const std::wstring& out) {
 
 void AppShowHelp() { ShowHelp(); }
 
+// Hlavní okno už běžící kopie.
+static HWND RunningWindow() {
+    HWND h = nullptr;
+    while ((h = FindWindowExW(nullptr, h, kMainClass, nullptr)) != nullptr) {
+#ifdef OKSNAP_TESTHOOKS
+        // Test běží vedle kopie uživatele: počítá se jen okno ze stejného exe.
+        wchar_t path[MAX_PATH * 2]{};
+        DWORD pid = 0, n = _countof(path);
+        GetWindowThreadProcessId(h, &pid);
+        HANDLE p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+        bool same = p && QueryFullProcessImageNameW(p, 0, path, &n) && !lstrcmpiW(path, ModulePath().c_str());
+        if (p) CloseHandle(p);
+        if (!same) continue;
+#endif
+        return h;
+    }
+    return nullptr;
+}
+
+// Ukáže okno běžící kopie; když to nejde (okno chybí nebo patří procesu s vyššími právy), řekne to.
+static int ShowRunning(HWND other) {
+    if (other) {
+        DWORD pid = 0;
+        GetWindowThreadProcessId(other, &pid);
+        AllowSetForegroundWindow(pid);
+        if (PostMessageW(other, WM_APP_SHOW, 0, 0)) return 0;
+    }
+    MessageBoxW(nullptr, T(L"OKSnap už běží, ale jeho okno nejde ukázat.\n\nOtevřete ho ikonou v\u00A0oznamovací oblasti, nebo ho ukončete ve\u00A0Správci úloh a\u00A0spusťte znovu."),
+                APP_NAME, MB_OK | MB_ICONWARNING | MB_SETFOREGROUND);
+    return 0;
+}
+
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     g_inst = inst;
     // DLL načítané za běhu (i uvnitř systémových komponent) jen ze System32, nikdy ze složky aplikace.
@@ -2408,25 +2469,38 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     LocalFree(argv);
     g_renderOnly = !renderOut.empty();
 
-    HANDLE mutex = nullptr;
+    HANDLE mutex = nullptr, running = nullptr;
     if (!g_renderOnly) {
         std::wstring mutexName = L"Local\\OKSnapSingleInstance" + instanceName;
-        mutex = CreateMutexW(nullptr, TRUE, mutexName.c_str());
+        // Volno = objekt jsme založili my. Selhání (cizí objekt, proces s jinými právy) = obsazeno.
+        auto take = [](HANDLE& m, const std::wstring& name) {
+            m = CreateMutexW(nullptr, TRUE, name.c_str());
+            if (m && GetLastError() != ERROR_ALREADY_EXISTS) return true;
+            if (m) CloseHandle(m);
+            m = nullptr;
+            return false;
+        };
+        bool first = take(mutex, mutexName);
         // Po restartu (změna jazyka) může předchozí proces ještě chvíli doběhnout.
-        for (int i = 0; restarted && GetLastError() == ERROR_ALREADY_EXISTS && i < 50; ++i) {
-            CloseHandle(mutex);
+        for (int i = 0; restarted && !first && i < 50; ++i) {
             Sleep(100);
-            mutex = CreateMutexW(nullptr, TRUE, mutexName.c_str());
+            first = take(mutex, mutexName);
         }
-        if (GetLastError() == ERROR_ALREADY_EXISTS) {
-            if (HWND other = FindWindowW(kMainClass, nullptr)) {
-                DWORD pid = 0;
-                GetWindowThreadProcessId(other, &pid);
-                AllowSetForegroundWindow(pid);
-                PostMessageW(other, WM_APP_SHOW, 0, 0);
-            }
-            return 0;
+        // Druhá kopie jen ukáže okno té první. Když okno chybí, první se možná teprve spouští nebo končí: počkat.
+        for (int i = 0; !first && i < 30; ++i) {
+            if (HWND other = RunningWindow()) return ShowRunning(other);
+            Sleep(100);
+            first = take(mutex, mutexName);
         }
+        // Mutex může držet i cizí program, pak se OKSnap spustí. Druhý mutex drží každá běžící kopie,
+        // takže ani tehdy neběží dvě.
+        bool only = take(running, mutexName + L".run");
+        for (int i = 0; !only && i < 50; ++i) {
+            if (HWND other = RunningWindow()) return ShowRunning(other);
+            Sleep(100);
+            only = take(running, mutexName + L".run");
+        }
+        if (!only) return ShowRunning(nullptr);
     }
 
     UiInit();
@@ -2478,7 +2552,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
         if (!renderImage.empty()) {
             Shot s;
             std::wstring err;
-            if (LoadImageFile(renderImage, s, err)) SetImage(std::move(s), false);
+            if (LoadImageFile(renderImage, s, err, nullptr)) SetImage(std::move(s), false);
         }
         if (renderZoom > 0) SetZoom(renderZoom, false);
         int rc = RunRender(h, renderOut);
@@ -2513,7 +2587,11 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     if (!g_cfg.firstRunDone) {
         if (startHidden) ShowWindow(h, SW_SHOW);
         FirstRun();
-    } else if (!g_cfg.updateAsked && !startHidden) {
+    } else if (!g_cfg.askDir.empty()) {
+        AskNetworkDir();
+    }
+    if (ConfigIniFromInternet()) SetStatus(T(L"Nastavení vedle programu je stažené z internetu, nepoužilo se (nápověda F1)."));
+    if (!g_cfg.updateAsked && !startHidden) {
         PostMessageW(h, WM_APP_ASKUPD, 0, 0);   // přechod ze starší verze; při skrytém startu až po zobrazení okna
     }
     SetTimer(h, kTimerUpdate, 30 * 1000, nullptr);
@@ -2522,7 +2600,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     if (!renderImage.empty()) {   // --image bez --render: obrázek rovnou v běžícím okně (test posouvání)
         Shot s;
         std::wstring err;
-        if (LoadImageFile(renderImage, s, err)) SetImage(std::move(s), false);
+        if (LoadImageFile(renderImage, s, err, h)) SetImage(std::move(s), false);
         if (renderZoom > 0) SetZoom(renderZoom, false);
     }
 #endif
@@ -2545,6 +2623,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     UiDone();
     ImageDone();
     CoUninitialize();
+    if (running) CloseHandle(running);
     if (mutex) CloseHandle(mutex);
     if (g_restartRequested) {
         // Nový proces se stejnými parametry (kromě starého --restart), jazyk si načte z nastavení.
