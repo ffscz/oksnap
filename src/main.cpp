@@ -1964,10 +1964,8 @@ LRESULT CanvasProcImpl(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     case WM_LBUTTONDBLCLK: {
         SetFocus(g_main);
         int hit = g_cw.HitTest(GET_X_LPARAM(lp), GET_Y_LPARAM(lp));
-        SCROLLINFO sh{ sizeof sh, SIF_ALL }, sv{ sizeof sv, SIF_ALL };
-        GetScrollInfo(h, SB_HORZ, &sh);
-        GetScrollInfo(h, SB_VERT, &sv);
-        bool scrollable = (sh.nMax + 1 > (int)sh.nPage) || (sv.nMax + 1 > (int)sv.nPage);
+        // Podle viditelných posuvníků: skrytý si pamatuje starý rozsah.
+        bool scrollable = (GetWindowLongW(h, GWL_STYLE) & (WS_HSCROLL | WS_VSCROLL)) != 0;
         if (hit < 0 && scrollable && !g_shot.empty()) {
             g_panning = true;
             g_panFrom = { GET_X_LPARAM(lp), GET_Y_LPARAM(lp) };

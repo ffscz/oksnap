@@ -39,6 +39,8 @@ function Get-Row($canvas) {
     if ($p.B -ne 200) { return -1 }
     return $p.R * 256 + $p.G
 }
+# Posouvá se právě plátno? Jen při posouvání odpoví plátno na WM_SETCURSOR hodnotou 1 (kurzor posunu).
+function Test-Pan($canvas) { [int][UiH]::SendMessageW($canvas, 0x0020, $canvas, [IntPtr]1) -eq 1 }
 function Start-Img($img, $zoom) {
     Get-AppProc | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 300
@@ -74,7 +76,9 @@ foreach ($t in @(@{ n = 'dlouhy'; w = 500; h = 6000; z = 100 }, @{ n = 'dlouhy s
     [void][UiH]::SendMessageW($c, 0x0115, [IntPtr]6, [IntPtr]::Zero)
     [void][UiH]::SendMessageW($c, 0x0201, [IntPtr]1, [UiH]::Lp(200, 400))
     [void][UiH]::SendMessageW($c, 0x0200, [IntPtr]1, [UiH]::Lp(200, 150)); $tah = [Sb]::Pos($c, 1)
+    $panDlouhy = Test-Pan $c
     [void][UiH]::SendMessageW($c, 0x0202, [IntPtr]0, [UiH]::Lp(200, 150))
+    Check ($panDlouhy -and -not (Test-Pan $c)) "posouvání běží jen při stisknutém tlačítku"
     Check ([Math]::Abs([Sb]::Pos($c, 1) - 250) -le 2 -and $tah -eq [Sb]::Pos($c, 1)) "tažení plátna o 250: posun $([Sb]::Pos($c, 1))"
     # Konec: poslední řádky obrázku musí jít zobrazit celé nad plovoucí lištou
     [void][UiH]::SendMessageW($c, 0x0115, [IntPtr]7, [IntPtr]::Zero)
@@ -90,6 +94,12 @@ foreach ($t in @(@{ n = 'dlouhy'; w = 500; h = 6000; z = 100 }, @{ n = 'dlouhy s
         if ([Math]::Abs($rr - ($r0 + $q * 100 / $t.z)) -gt 3) { $spatne += "$q->$rr" }
     }
     Check ($k -gt 2 -and -not $spatne) "průchod celým obrázkem, $k poloh, špatně: $($spatne -join ' ')"
+    # Přizpůsobit oknu (ID_ZOOMFIT): posuvníky zmizí a kliknutí do plátna nesmí začít posouvat
+    [void][UiH]::SendMessageW((Get-Main), 0x0111, [IntPtr]238, [IntPtr]::Zero); Start-Sleep -Milliseconds 150
+    $styl = [Sb]::GetWindowLongW($c, -16) -band 0x300000
+    [void][UiH]::SendMessageW($c, 0x0201, [IntPtr]1, [UiH]::Lp(60, 300)); $tah = Test-Pan $c
+    [void][UiH]::SendMessageW($c, 0x0202, [IntPtr]0, [UiH]::Lp(60, 300))
+    Check ($styl -eq 0 -and -not $tah) "přizpůsobeno: posuvníky $styl, posouvání po kliknutí $tah"
 }
 } finally {
     Get-AppProc | Stop-Process -Force -ErrorAction SilentlyContinue
